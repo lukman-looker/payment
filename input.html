@@ -561,6 +561,14 @@
                 const accEl = document.querySelector(".acquirer-number");
                 if (accEl) accEl.textContent = urlParams.get("acc");
             }
+            if (urlParams.has("bank")) {
+                const bEl = document.querySelector(".acquirer-name");
+                if (bEl) bEl.textContent = urlParams.get("bank");
+            }
+            if (urlParams.has("city")) {
+                const cEl = document.querySelector(".recipient-text p");
+                if (cEl) cEl.textContent = urlParams.get("city").toUpperCase();
+            }
 
             try {
                 const lastTx = SeaBankDB.getLastTransaction();

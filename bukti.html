@@ -220,6 +220,38 @@
             margin-top: 18px;
         }
 
+        .btn-add-recent {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            max-width: 330px;
+            padding: 11px 18px;
+            background-color: #ea580c;
+            color: #ffffff;
+            border: 1px solid #ea580c;
+            border-radius: 8px;
+            font-size: 13.5px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-bottom: 14px;
+            transition: all 0.2s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .btn-add-recent:active {
+            background-color: #c2410c;
+            border-color: #c2410c;
+        }
+
+        .btn-add-recent.saved {
+            background-color: #f0fdf4;
+            color: #15803d;
+            border-color: #bbf7d0;
+            cursor: default;
+        }
+
         .help-link {
             font-size: 13px;
             color: #1e73e8;
@@ -232,6 +264,28 @@
             font-size: 12px;
             color: #9e9e9e;
             text-align: center;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background-color: rgba(30, 30, 30, 0.9);
+            color: #ffffff;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            pointer-events: none;
+            opacity: 0;
+            transition: all 0.25s ease;
+            z-index: 999;
+            white-space: nowrap;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
         }
     </style>
 </head>
@@ -355,12 +409,24 @@
         </div>
 
         <div class="footer-wrap">
+            <button type="button" class="btn-add-recent" id="btnAddRecent" onclick="addToRecentTransfers()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="8.5" cy="7" r="4"></circle>
+                    <line x1="20" y1="8" x2="20" y2="14"></line>
+                    <line x1="23" y1="11" x2="17" y2="11"></line>
+                </svg>
+                <span id="btnAddRecentText">Tambahkan ke Transfer Terakhir</span>
+            </button>
+
             <a href="#" class="help-link">Butuh Bantuan?</a>
 
             <div class="footer-note">
                 Resi ini merupakan bukti transaksi yang sah.
             </div>
         </div>
+
+        <div class="toast" id="toastMsg">Berhasil ditambahkan ke Transfer Terakhir</div>
     </div>
 
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
@@ -496,6 +562,80 @@
                     txTimeEl.textContent = paramTime || localStorage.getItem("transfer_time_locked") || formatTransactionTime();
                 }
             }
+
+            checkRecentStatus();
+        }
+
+        function checkRecentStatus() {
+            try {
+                const recNameEl = document.getElementById("recipientNameDisplay");
+                if (!recNameEl) return;
+                const recName = recNameEl.textContent.trim().toUpperCase();
+                const list = SeaBankDB.getRecentTransfers();
+                const found = list.some(function (r) {
+                    return (r.name || "").trim().toUpperCase() === recName;
+                });
+                const btn = document.getElementById("btnAddRecent");
+                const btnText = document.getElementById("btnAddRecentText");
+                if (btn && btnText) {
+                    if (found) {
+                        btn.classList.add("saved");
+                        btnText.textContent = "Tersimpan di Transfer Terakhir";
+                    } else {
+                        btn.classList.remove("saved");
+                        btnText.textContent = "Tambahkan ke Transfer Terakhir";
+                    }
+                }
+            } catch (e) { }
+        }
+
+        function addToRecentTransfers() {
+            const btn = document.getElementById("btnAddRecent");
+            if (btn && btn.classList.contains("saved")) {
+                showToast("Sudah ada di Transfer Terakhir");
+                return;
+            }
+
+            let targetTx = null;
+            try {
+                const urlParams = new URLSearchParams(window.location.search);
+                const paramTxId = urlParams.get("txid");
+                if (paramTxId) {
+                    const allTx = SeaBankDB.getTransactions();
+                    targetTx = allTx.find(function (t) {
+                        return t.id === paramTxId || t.txId === paramTxId;
+                    });
+                }
+                if (!targetTx) {
+                    targetTx = SeaBankDB.getLastTransaction();
+                }
+            } catch (e) { }
+
+            const recName = (targetTx && targetTx.recipientName) ? targetTx.recipientName : (document.getElementById("recipientNameDisplay") ? document.getElementById("recipientNameDisplay").textContent.trim() : "WARKOP SAE GEDANGAN");
+            const bankName = (targetTx && targetTx.acquirer) ? targetTx.acquirer : (document.getElementById("acquirerNameDisplay") ? document.getElementById("acquirerNameDisplay").textContent.trim() : "BANK BRI");
+            const refNo = (targetTx && targetTx.refNo) ? targetTx.refNo : (document.getElementById("refNoRow") ? document.getElementById("refNoRow").textContent.trim() : "00F8001VT1J7");
+            const city = (targetTx && targetTx.recipientCity) ? targetTx.recipientCity : (document.getElementById("recipientCityDisplay") ? document.getElementById("recipientCityDisplay").textContent.trim() : "SIDOARJO");
+
+            SeaBankDB.addRecentTransfer({
+                name: recName,
+                bank: bankName,
+                accountNo: refNo,
+                city: city,
+                iconType: "merchant"
+            });
+
+            checkRecentStatus();
+            showToast("Berhasil ditambahkan ke Transfer Terakhir");
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById("toastMsg");
+            if (!toast) return;
+            toast.textContent = msg;
+            toast.classList.add("show");
+            setTimeout(function () {
+                toast.classList.remove("show");
+            }, 2500);
         }
 
         window.addEventListener("DOMContentLoaded", function () {

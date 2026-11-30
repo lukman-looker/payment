@@ -20,6 +20,14 @@ const DEFAULT_SEABANK_DATA = {
   },
   recentTransfers: [
     {
+      id: "rec_warkop",
+      name: "WARKOP SAE GEDANGAN",
+      bank: "BANK BRI",
+      accountNo: "00F8001VT1J7",
+      city: "SIDOARJO",
+      iconType: "merchant"
+    },
+    {
       id: "rec_1",
       name: "Muhammad Wildan Al Musthofa",
       bank: "SeaBank",
@@ -271,6 +279,7 @@ const SeaBankDB = (function () {
       name: item.name || "Penerima",
       bank: item.bank || "SeaBank",
       accountNo: item.accountNo || "",
+      city: item.city || "",
       iconType: item.iconType || "seabank"
     };
     list.unshift(newItem);
