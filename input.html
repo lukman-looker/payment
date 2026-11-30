@@ -389,6 +389,10 @@
         </div>
     </div>
 
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <script src="db.js"></script>
+
     <script>
         let rawAmount = "";
         const display = document.getElementById("amountDisplay");
@@ -537,12 +541,12 @@
             }
         });
 
-        window.addEventListener("DOMContentLoaded", function () {
+        function refreshInputUI() {
             const urlParams = new URLSearchParams(window.location.search);
             const param = urlParams.get("amount");
             if (param && parseInt(param, 10) > 0) {
                 rawAmount = param;
-            } else {
+            } else if (!rawAmount) {
                 const stored = localStorage.getItem("transfer_nominal");
                 if (stored && parseInt(stored, 10) > 0) {
                     rawAmount = stored;
@@ -559,6 +563,28 @@
             }
 
             try {
+                const lastTx = SeaBankDB.getLastTransaction();
+                const recents = SeaBankDB.getRecentTransfers();
+                if (!urlParams.has("name")) {
+                    if (lastTx && lastTx.recipientName) {
+                        const nameEl = document.querySelector(".recipient-text h2");
+                        if (nameEl) nameEl.textContent = lastTx.recipientName.toUpperCase();
+                        const cityEl = document.querySelector(".recipient-text p");
+                        if (cityEl && lastTx.recipientCity) cityEl.textContent = lastTx.recipientCity.toUpperCase();
+                        const acquirerEl = document.querySelector(".acquirer-name");
+                        if (acquirerEl && lastTx.acquirer) acquirerEl.textContent = lastTx.acquirer;
+                    } else if (recents.length > 0) {
+                        const nameEl = document.querySelector(".recipient-text h2");
+                        if (nameEl) nameEl.textContent = recents[0].name.toUpperCase();
+                        const accEl = document.querySelector(".acquirer-number");
+                        if (accEl && recents[0].accountNo) accEl.textContent = recents[0].accountNo;
+                        const acquirerEl = document.querySelector(".acquirer-name");
+                        if (acquirerEl && recents[0].bank) acquirerEl.textContent = recents[0].bank;
+                    }
+                }
+            } catch (e) { }
+
+            try {
                 const user = SeaBankDB.getUser();
                 const balEl = document.getElementById("userAvailableBalance");
                 if (balEl && typeof user.tabungan === "number") {
@@ -567,7 +593,17 @@
             } catch (e) { }
 
             updateDisplay();
+        }
+
+        window.addEventListener("DOMContentLoaded", function () {
+            refreshInputUI();
         });
+
+        try {
+            SeaBankDB.onDataChange(function () {
+                refreshInputUI();
+            });
+        } catch (e) { }
 
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.register('./sw.js').then(function (reg) {
@@ -577,9 +613,6 @@
             });
         }
     </script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-    <script src="db.js"></script>
 </body>
 
 </html>

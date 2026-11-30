@@ -960,31 +960,6 @@
             background: #e4e7ec;
         }
 
-        .status-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 11.5px;
-            font-weight: 600;
-            padding: 5px 10px;
-            border-radius: 6px;
-            width: fit-content;
-        }
-
-        .status-badge.connected {
-            background: #e6f7ec;
-            color: #0d8a3e;
-        }
-
-        .status-badge.permission_denied {
-            background: #fff4e5;
-            color: #d97706;
-        }
-
-        .status-badge.offline {
-            background: #f1f3f5;
-            color: #6c757d;
-        }
 
         .del-item-btn {
             background: none;
@@ -1053,13 +1028,6 @@
                 </div>
 
                 <div class="header-actions">
-                    <div class="header-btn" id="rtdbBadge" onclick="openSayaModal()" title="Status Firebase RTDB" style="position: relative;">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#222222" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path>
-                        </svg>
-                        <span id="rtdbDot" style="position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; border-radius: 50%; background: #999999;"></span>
-                    </div>
-
                     <div class="header-btn" title="Promo & Hadiah">
                         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#222222" stroke-width="1.8"
                             stroke-linecap="round" stroke-linejoin="round">
@@ -1409,17 +1377,6 @@
                 </div>
                 <div class="modal-body">
                     <div class="modal-card">
-                        <div class="modal-card-title">Status Firebase RTDB</div>
-                        <div id="rtdbStatusBadge" class="status-badge offline">
-                            <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:currentColor;"></span>
-                            <span id="rtdbStatusText">Memeriksa koneksi...</span>
-                        </div>
-                        <div id="rtdbRuleNotice" style="font-size: 11.5px; color: #b45309; line-height: 1.4; display: none;">
-                            Perhatian: Rules RTDB masih <code>.read: false, .write: false</code>. Ubah di Firebase Console menjadi <code>{ "rules": { ".read": true, ".write": true } }</code> agar tersinkronisasi online.
-                        </div>
-                    </div>
-
-                    <div class="modal-card">
                         <div class="modal-card-title">Profil Pengguna</div>
                         <div class="form-group">
                             <label>Nama Lengkap</label>
@@ -1509,16 +1466,19 @@
         const eyeIconEl = document.getElementById("eyeIcon");
         const toastEl = document.getElementById("toastMsg");
 
-        let REAL_TOTAL = "1.250.000";
-        let REAL_TABUNGAN = "250.000";
-        let REAL_DEPOSITO = "1.000.000";
+        let currentTotal = "0";
+        let currentTabungan = "0";
+        let currentDeposito = "0";
 
         function refreshDataUI() {
             const user = SeaBankDB.getUser();
-            const total = (typeof user.totalSaldo === "number") ? user.totalSaldo : ((user.tabungan || 0) + (user.deposito || 0));
-            REAL_TOTAL = total.toLocaleString("id-ID");
-            REAL_TABUNGAN = (user.tabungan || 0).toLocaleString("id-ID");
-            REAL_DEPOSITO = (user.deposito || 0).toLocaleString("id-ID");
+            const tabunganNum = typeof user.tabungan === "number" ? user.tabungan : 0;
+            const depositoNum = typeof user.deposito === "number" ? user.deposito : 0;
+            const total = typeof user.totalSaldo === "number" ? user.totalSaldo : (tabunganNum + depositoNum);
+
+            currentTotal = total.toLocaleString("id-ID");
+            currentTabungan = tabunganNum.toLocaleString("id-ID");
+            currentDeposito = depositoNum.toLocaleString("id-ID");
 
             const displayNameEl = document.getElementById("userDisplayName");
             if (displayNameEl) {
@@ -1526,13 +1486,13 @@
             }
             const accDisplayEl = document.getElementById("userAccountNoDisplay");
             if (accDisplayEl) {
-                accDisplayEl.textContent = "No. Rekening: " + (user.accountNo || "9012 3567 0345");
+                accDisplayEl.textContent = "No. Rekening: " + (user.accountNo || "");
             }
 
             if (isBalanceVisible) {
-                totalSaldoEl.textContent = REAL_TOTAL;
-                tabunganEl.textContent = "Rp " + REAL_TABUNGAN;
-                depositoEl.textContent = "Rp " + REAL_DEPOSITO;
+                totalSaldoEl.textContent = currentTotal;
+                tabunganEl.textContent = "Rp " + currentTabungan;
+                depositoEl.textContent = "Rp " + currentDeposito;
             } else {
                 totalSaldoEl.textContent = "******";
                 tabunganEl.textContent = "Rp ****";
@@ -1628,9 +1588,9 @@
         function toggleBalanceVisibility() {
             isBalanceVisible = !isBalanceVisible;
             if (isBalanceVisible) {
-                totalSaldoEl.textContent = REAL_TOTAL;
-                tabunganEl.textContent = "Rp " + REAL_TABUNGAN;
-                depositoEl.textContent = "Rp " + REAL_DEPOSITO;
+                totalSaldoEl.textContent = currentTotal;
+                tabunganEl.textContent = "Rp " + currentTabungan;
+                depositoEl.textContent = "Rp " + currentDeposito;
                 eyeIconEl.innerHTML = `
                     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
@@ -1695,9 +1655,8 @@
             document.getElementById("inputUserFullName").value = user.name || "";
             document.getElementById("inputUserShortName").value = user.shortName || "";
             document.getElementById("inputUserAccountNo").value = user.accountNo || "";
-            document.getElementById("inputTabungan").value = user.tabungan !== undefined ? user.tabungan : 250000;
-            document.getElementById("inputDeposito").value = user.deposito !== undefined ? user.deposito : 1000000;
-            updateRTDBBadge(SeaBankDB.getSyncStatus());
+            document.getElementById("inputTabungan").value = user.tabungan !== undefined ? user.tabungan : 0;
+            document.getElementById("inputDeposito").value = user.deposito !== undefined ? user.deposito : 0;
             document.getElementById("sayaModalOverlay").classList.add("active");
         }
 
@@ -1794,47 +1753,12 @@
             }
         }
 
-        function updateRTDBBadge(status) {
-            const dot = document.getElementById("rtdbDot");
-            const badge = document.getElementById("rtdbStatusBadge");
-            const text = document.getElementById("rtdbStatusText");
-            const ruleNotice = document.getElementById("rtdbRuleNotice");
-
-            if (status === "connected") {
-                if (dot) dot.style.background = "#10b981";
-                if (badge) {
-                    badge.className = "status-badge connected";
-                    if (text) text.textContent = "Cloud RTDB Aktif & Terhubung";
-                }
-                if (ruleNotice) ruleNotice.style.display = "none";
-            } else if (status === "permission_denied") {
-                if (dot) dot.style.background = "#f59e0b";
-                if (badge) {
-                    badge.className = "status-badge permission_denied";
-                    if (text) text.textContent = "Izin RTDB Ditolak (Rules False)";
-                }
-                if (ruleNotice) ruleNotice.style.display = "block";
-            } else {
-                if (dot) dot.style.background = "#9ca3af";
-                if (badge) {
-                    badge.className = "status-badge offline";
-                    if (text) text.textContent = "Mode Penyimpanan Lokal (Offline)";
-                }
-                if (ruleNotice) ruleNotice.style.display = "none";
-            }
-        }
-
         SeaBankDB.onDataChange(function () {
             refreshDataUI();
         });
 
-        SeaBankDB.onSyncStatus(function (status) {
-            updateRTDBBadge(status);
-        });
-
         window.addEventListener("DOMContentLoaded", function () {
             refreshDataUI();
-            updateRTDBBadge(SeaBankDB.getSyncStatus());
         });
 
         let deferredPWAPrompt = null;

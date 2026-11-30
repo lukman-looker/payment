@@ -334,17 +334,17 @@
 
                 <div class="row center-y">
                     <div class="row-label">No. Referensi</div>
-                    <div class="row-value">00F8001VT1J7</div>
+                    <div class="row-value" id="refNoRow">00F8001VT1J7</div>
                 </div>
 
                 <div class="row center-y">
                     <div class="row-label">Terminal ID</div>
-                    <div class="row-value">A01</div>
+                    <div class="row-value" id="terminalIdRow">A01</div>
                 </div>
 
                 <div class="row center-y">
                     <div class="row-label">Metode Transaksi</div>
-                    <div class="row-value">QRIS</div>
+                    <div class="row-value" id="methodRow">QRIS</div>
                 </div>
 
                 <div class="row center-y">
@@ -362,6 +362,10 @@
             </div>
         </div>
     </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <script src="db.js"></script>
 
     <script>
         function formatNominal(val) {
@@ -459,6 +463,21 @@
                 if (acquirerEl && targetTx.acquirer) {
                     acquirerEl.textContent = targetTx.acquirer;
                 }
+
+                const refNoEl = document.getElementById("refNoRow");
+                if (refNoEl && targetTx.refNo) {
+                    refNoEl.textContent = targetTx.refNo;
+                }
+
+                const terminalIdEl = document.getElementById("terminalIdRow");
+                if (terminalIdEl && targetTx.terminalId) {
+                    terminalIdEl.textContent = targetTx.terminalId;
+                }
+
+                const methodEl = document.getElementById("methodRow");
+                if (methodEl && targetTx.method) {
+                    methodEl.textContent = targetTx.method;
+                }
             } else {
                 if (paramAmount && parseInt(paramAmount, 10) > 0) {
                     applyAmount(paramAmount);
@@ -530,9 +549,6 @@
             });
         }
     </script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-    <script src="db.js"></script>
 </body>
 
 </html>
