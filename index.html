@@ -5,13 +5,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>SeaBank - Beranda</title>
-    <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#ea580c">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="SeaBank">
-    <link rel="apple-touch-icon" href="icon-192.png">
     <link rel="icon" type="image/png" href="icon-192.png">
+    <link rel="shortcut icon" type="image/png" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="manifest" href="manifest.json">
     <style>
         * {
             box-sizing: border-box;
@@ -833,6 +835,20 @@
 
         <div class="scrollable-content">
 
+            <div id="pwaInstallBanner" style="display:none; margin: 10px 14px 4px 14px; background: #fff3ea; border: 1px solid #fedbc4; border-radius: 12px; padding: 10px 12px; align-items: center; justify-content: space-between; gap: 8px;">
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <img src="icon-192.png" alt="SeaBank" style="width:36px; height:36px; border-radius:8px; box-shadow:0 1px 4px rgba(0,0,0,0.08); flex-shrink:0;">
+                    <div>
+                        <div style="font-size:12.5px; font-weight:700; color:#222222;">Pasang Aplikasi SeaBank</div>
+                        <div style="font-size:10.5px; color:#666666;">Akses cepat & tampilan layar penuh</div>
+                    </div>
+                </div>
+                <div style="display:flex; align-items:center; gap:6px;">
+                    <button id="btnPwaInstall" style="background:#ea580c; color:#ffffff; border:none; border-radius:8px; padding:6px 14px; font-size:12px; font-weight:600; cursor:pointer;">Instal</button>
+                    <button id="btnPwaDismiss" style="background:transparent; border:none; color:#888888; font-size:15px; cursor:pointer; padding:2px 6px;">✕</button>
+                </div>
+            </div>
+
             <div class="top-header">
                 <div class="user-profile">
                     <svg width="40" height="40" viewBox="0 0 24 24" style="flex-shrink: 0;">
@@ -1364,10 +1380,66 @@
             }
         }
 
+        let deferredPWAPrompt = null;
+        const pwaBanner = document.getElementById("pwaInstallBanner");
+        const btnInstall = document.getElementById("btnPwaInstall");
+        const btnDismiss = document.getElementById("btnPwaDismiss");
+        const isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+
         if ('serviceWorker' in navigator) {
-            window.addEventListener('load', function () {
-                navigator.serviceWorker.register('./sw.js');
+            navigator.serviceWorker.register('./sw.js').then(function (reg) {
+                console.log('Service Worker SeaBank aktif:', reg.scope);
+            }).catch(function (err) {
+                console.warn('Service Worker gagal didaftarkan:', err);
             });
+        }
+
+        window.addEventListener("beforeinstallprompt", function (e) {
+            e.preventDefault();
+            deferredPWAPrompt = e;
+            if (!isStandalone && pwaBanner && localStorage.getItem("pwa_dismissed") !== "true") {
+                pwaBanner.style.display = "flex";
+            }
+        });
+
+        window.addEventListener("appinstalled", function () {
+            deferredPWAPrompt = null;
+            if (pwaBanner) pwaBanner.style.display = "none";
+        });
+
+        function triggerInstallFlow() {
+            if (deferredPWAPrompt) {
+                deferredPWAPrompt.prompt();
+                deferredPWAPrompt.userChoice.then(function (choice) {
+                    deferredPWAPrompt = null;
+                    if (pwaBanner) pwaBanner.style.display = "none";
+                });
+            } else {
+                const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+                if (isIOS) {
+                    alert("Cara Pasang di iPhone/iPad (Safari iOS):\n1. Ketuk ikon 'Bagikan' (kotak dengan panah ke atas) di bilah bawah Safari.\n2. Gulir ke bawah lalu ketuk 'Tambah ke Layar Utama' (Add to Home Screen).\n3. Ketuk 'Tambah' di pojok kanan atas.");
+                } else {
+                    alert("Cara Pasang Aplikasi (PWA):\n1. Buka menu browser Anda (ikon titik tiga di pojok kanan atas).\n2. Pilih menu 'Instal Aplikasi' atau 'Tambahkan ke Layar Utama'.\n3. Konfirmasi instalasi untuk pengalaman layar penuh.");
+                }
+            }
+        }
+
+        if (btnInstall) {
+            btnInstall.addEventListener("click", triggerInstallFlow);
+        }
+
+        if (btnDismiss) {
+            btnDismiss.addEventListener("click", function () {
+                if (pwaBanner) pwaBanner.style.display = "none";
+                localStorage.setItem("pwa_dismissed", "true");
+            });
+        }
+
+        if (!isStandalone && pwaBanner && localStorage.getItem("pwa_dismissed") !== "true") {
+            const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+            if (isMobile) {
+                pwaBanner.style.display = "flex";
+            }
         }
     </script>
 </body>
