@@ -72,7 +72,10 @@ const DEFAULT_SEABANK_DATA = {
       txId: "2026112043501065105726247",
       refNo: "00F8001VT1J7",
       terminalId: "A01",
-      acquirer: "BANK BRI"
+      acquirer: "BANK BRI",
+      recipientCity: "SIDOARJO",
+      method: "QRIS",
+      recipientName: "WARKOP SAE GEDANGAN"
     }
   ],
   lastTransaction: {
@@ -333,16 +336,17 @@ const SeaBankDB = (function () {
     }
 
     if (tx.recipientName) {
+      const isWarkop = ((tx.recipientName || "") + " " + (tx.title || "")).toUpperCase().includes("WARKOP");
       data.lastTransaction = {
         title: tx.title || tx.recipientName,
         recipientName: tx.recipientName,
-        recipientCity: tx.recipientCity || "INDONESIA",
-        acquirer: tx.acquirer || (tx.bank ? "BANK " + tx.bank.toUpperCase() : "BANK BRI"),
+        recipientCity: isWarkop ? "SIDOARJO" : (tx.recipientCity || "INDONESIA"),
+        acquirer: isWarkop ? "BANK BRI" : (tx.acquirer || (tx.bank ? "BANK " + tx.bank.toUpperCase() : "BANK BRI")),
         amount: newTx.amount,
         txId: tx.txId || ("2026" + Date.now()),
         refNo: tx.refNo || ("REF" + Math.random().toString(36).substring(2, 10).toUpperCase()),
         terminalId: tx.terminalId || "A01",
-        method: tx.category === "qris" ? "QRIS" : "SeaBank Transfer",
+        method: isWarkop ? "QRIS" : (tx.category === "qris" ? "QRIS" : "SeaBank Transfer"),
         time: tx.date,
         senderName: data.user.name,
         senderAccount: "********" + (data.user.cleanAccountNo || "").slice(-4)

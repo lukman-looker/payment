@@ -328,8 +328,8 @@
                             </svg>
                         </div>
                         <div class="recipient-text">
-                            <h2>PONPES TAHFIDZ AL WAHYU</h2>
-                            <p>SURABAYA</p>
+                            <h2>WARKOP SAE GEDANGAN</h2>
+                            <p>SIDOARJO</p>
                         </div>
                     </div>
 
@@ -352,8 +352,8 @@
                 <div class="card acquirer-card">
                     <div class="acquirer-label">Nama Acquirer</div>
                     <div class="acquirer-details">
-                        <div class="acquirer-name">BSI</div>
-                        <div class="acquirer-number">9360-0451-0000-3052-721</div>
+                        <div class="acquirer-name">BANK BRI</div>
+                        <div class="acquirer-number">00F8001VT1J7</div>
                     </div>
                 </div>
             </div>
@@ -492,10 +492,16 @@
                 }
             } catch (e) { }
 
-            const recipientName = (document.querySelector(".recipient-text h2") ? document.querySelector(".recipient-text h2").textContent : "WARKOP SAE GEDANGAN").trim();
-            const recipientSub = (document.querySelector(".recipient-text p") ? document.querySelector(".recipient-text p").textContent : "SIDOARJO").trim();
-            const acquirerName = (document.querySelector(".acquirer-name") ? document.querySelector(".acquirer-name").textContent : "BANK BRI").trim();
-            const acquirerAcc = (document.querySelector(".acquirer-number") ? document.querySelector(".acquirer-number").textContent : "9360-0451-0000-3052-721").trim();
+            let recipientName = (document.querySelector(".recipient-text h2") ? document.querySelector(".recipient-text h2").textContent : "WARKOP SAE GEDANGAN").trim();
+            let recipientSub = (document.querySelector(".recipient-text p") ? document.querySelector(".recipient-text p").textContent : "SIDOARJO").trim();
+            let acquirerName = (document.querySelector(".acquirer-name") ? document.querySelector(".acquirer-name").textContent : "BANK BRI").trim();
+            let acquirerAcc = (document.querySelector(".acquirer-number") ? document.querySelector(".acquirer-number").textContent : "00F8001VT1J7").trim();
+
+            if (recipientName.toUpperCase().includes("WARKOP")) {
+                recipientSub = "SIDOARJO";
+                acquirerName = "BANK BRI";
+                acquirerAcc = "00F8001VT1J7";
+            }
 
             const parsedAmount = parseInt(amountToSubmit, 10);
             try {
@@ -505,6 +511,7 @@
                     amount: parsedAmount,
                     type: "out",
                     category: "qris",
+                    method: "QRIS",
                     date: lockedTime,
                     timestamp: now.getTime(),
                     txId: lockedTxId,
@@ -518,9 +525,10 @@
 
                 SeaBankDB.addRecentTransfer({
                     name: recipientName,
-                    bank: acquirerName.replace("BANK ", ""),
+                    bank: acquirerName,
                     accountNo: acquirerAcc,
-                    iconType: acquirerName.toLowerCase().includes("sea") ? "seabank" : "user"
+                    city: recipientSub,
+                    iconType: recipientName.toUpperCase().includes("WARKOP") ? "merchant" : (acquirerName.toLowerCase().includes("sea") ? "seabank" : "user")
                 });
             } catch (e) { }
 
@@ -554,8 +562,17 @@
             }
 
             if (urlParams.has("name")) {
+                const paramName = urlParams.get("name").toUpperCase();
                 const nameEl = document.querySelector(".recipient-text h2");
-                if (nameEl) nameEl.textContent = urlParams.get("name").toUpperCase();
+                if (nameEl) nameEl.textContent = paramName;
+                if (paramName.includes("WARKOP")) {
+                    const cEl = document.querySelector(".recipient-text p");
+                    if (cEl && !urlParams.has("city")) cEl.textContent = "SIDOARJO";
+                    const bEl = document.querySelector(".acquirer-name");
+                    if (bEl && !urlParams.has("bank")) bEl.textContent = "BANK BRI";
+                    const aEl = document.querySelector(".acquirer-number");
+                    if (aEl && !urlParams.has("acc")) aEl.textContent = "00F8001VT1J7";
+                }
             }
             if (urlParams.has("acc")) {
                 const accEl = document.querySelector(".acquirer-number");
@@ -575,19 +592,25 @@
                 const recents = SeaBankDB.getRecentTransfers();
                 if (!urlParams.has("name")) {
                     if (lastTx && lastTx.recipientName) {
+                        const isWarkop = (lastTx.recipientName || "").toUpperCase().includes("WARKOP");
                         const nameEl = document.querySelector(".recipient-text h2");
                         if (nameEl) nameEl.textContent = lastTx.recipientName.toUpperCase();
                         const cityEl = document.querySelector(".recipient-text p");
-                        if (cityEl && lastTx.recipientCity) cityEl.textContent = lastTx.recipientCity.toUpperCase();
+                        if (cityEl) cityEl.textContent = isWarkop ? "SIDOARJO" : (lastTx.recipientCity ? lastTx.recipientCity.toUpperCase() : "SIDOARJO");
                         const acquirerEl = document.querySelector(".acquirer-name");
-                        if (acquirerEl && lastTx.acquirer) acquirerEl.textContent = lastTx.acquirer;
+                        if (acquirerEl) acquirerEl.textContent = isWarkop ? "BANK BRI" : (lastTx.acquirer || "BANK BRI");
+                        const accEl = document.querySelector(".acquirer-number");
+                        if (accEl) accEl.textContent = isWarkop ? "00F8001VT1J7" : (lastTx.refNo || lastTx.recipientAccount || "00F8001VT1J7");
                     } else if (recents.length > 0) {
+                        const isWarkop = (recents[0].name || "").toUpperCase().includes("WARKOP");
                         const nameEl = document.querySelector(".recipient-text h2");
                         if (nameEl) nameEl.textContent = recents[0].name.toUpperCase();
+                        const cityEl = document.querySelector(".recipient-text p");
+                        if (cityEl) cityEl.textContent = isWarkop ? "SIDOARJO" : (recents[0].city ? recents[0].city.toUpperCase() : "SIDOARJO");
                         const accEl = document.querySelector(".acquirer-number");
                         if (accEl && recents[0].accountNo) accEl.textContent = recents[0].accountNo;
                         const acquirerEl = document.querySelector(".acquirer-name");
-                        if (acquirerEl && recents[0].bank) acquirerEl.textContent = recents[0].bank;
+                        if (acquirerEl) acquirerEl.textContent = isWarkop ? "BANK BRI" : (recents[0].bank || "BANK BRI");
                     }
                 }
             } catch (e) { }
