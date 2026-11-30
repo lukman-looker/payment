@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SeaBank - Beranda</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            background-color: #e5e5e5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: #222222;
+        }
+
+        .mobile-screen {
+            width: 100%;
+            max-width: 390px;
+            height: 844px;
+            background-color: #f4f5f7;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            border-radius: 14px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        @media (max-width: 480px) {
+            body {
+                background-color: #f4f5f7;
+            }
+
+            .mobile-screen {
+                max-width: 100%;
+                height: 100vh;
+                border-radius: 0;
+                box-shadow: none;
+            }
+        }
+
+        .scrollable-content {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding-bottom: 90px;
+            
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .scrollable-content::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .scrollable-content::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 4px;
+        }
+
+        .top-header {
+            background-color: #ffffff;
+            padding: 14px 16px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .avatar-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #ea580c;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .user-text h1 {
+            font-size: 15px;
+            font-weight: 600;
+            color: #222222;
+            line-height: 1.2;
+            margin-bottom: 2px;
+        }
+
+        .account-no-wrap {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12px;
+            color: #777777;
+            cursor: pointer;
+        }
+
+        .account-no-wrap:active {
+            opacity: 0.7;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .header-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 1px solid #e5e7eb;
+            background-color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            cursor: pointer;
+            transition: background-color 0.1s;
+        }
+
+        .header-btn:active {
+            background-color: #f3f4f6;
+        }
+
+        .badge-count {
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            background-color: #ea580c;
+            color: #ffffff;
+            font-size: 10px;
+            font-weight: 700;
+            min-width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #ffffff;
+        }
+
+        .balance-card {
+            background: linear-gradient(135deg, #f05a22 0%, #ea580c 100%);
+            border-radius: 14px;
+            margin: 12px 14px 12px;
+            padding: 16px 18px 18px;
+            color: #ffffff;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 14px rgba(234, 88, 12, 0.25);
+        }
+
+        .balance-card::after {
+            content: "";
+            position: absolute;
+            right: -10px;
+            bottom: -20px;
+            width: 140px;
+            height: 140px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0) 70%);
+            pointer-events: none;
+        }
+
+        .balance-top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .balance-label-wrap {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 13px;
+            font-weight: 500;
+            opacity: 0.95;
+            cursor: pointer;
+        }
+
+        .history-pill-btn {
+            background-color: rgba(0, 0, 0, 0.18);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11.5px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            cursor: pointer;
+            transition: background-color 0.1s;
+        }
+
+        .history-pill-btn:active {
+            background-color: rgba(0, 0, 0, 0.28);
+        }
+
+        .main-balance {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin-bottom: 16px;
+        }
+
+        .main-balance .curr {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .balance-sub-row {
+            display: flex;
+            justify-content: space-between;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            padding-top: 14px;
+        }
+
+        .sub-col {
+            flex: 1;
+        }
+
+        .sub-col-title {
+            font-size: 12px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-bottom: 3px;
+            opacity: 0.95;
+            cursor: pointer;
+        }
+
+        .sub-col-amount {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 3px;
+            display: flex;
+            align-items: center;
+        }
+
+        .buka-deposito-badge {
+            background-color: #fff4d9;
+            color: #d95100;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 12px;
+            margin-left: 6px;
+            cursor: pointer;
+        }
+
+        .sub-col-desc {
+            font-size: 10.5px;
+            opacity: 0.85;
+        }
+
+        .features-card {
+            background-color: #ffffff;
+            border-radius: 14px;
+            margin: 0 14px 12px;
+            padding: 16px 8px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            row-gap: 16px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+        }
+
+        .feature-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        .feature-item:active {
+            transform: scale(0.95);
+        }
+
+        .feature-icon-box {
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 6px;
+        }
+
+        .feature-icon-box svg {
+            width: 38px;
+            height: 38px;
+        }
+
+        .orange {
+            fill: #FF6600;
+        }
+
+        .amber {
+            fill: #F59300;
+        }
+
+        .feature-label {
+            font-size: 11.5px;
+            color: #444444;
+            line-height: 1.25;
+            max-width: 72px;
+        }
+
+        .flash-deals-card {
+            background: linear-gradient(180deg, #fff3ea 0%, #fffbf8 100%);
+            border: 1px solid #fedbc4;
+            border-radius: 14px;
+            margin: 0 14px 12px;
+            padding: 14px;
+            box-shadow: 0 1px 4px rgba(234, 88, 12, 0.04);
+        }
+
+        .flash-deals-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            cursor: pointer;
+        }
+
+        .flash-deals-title {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
+            font-weight: 700;
+            font-style: italic;
+            color: #222222;
+        }
+
+        .flash-deals-content {
+            display: flex;
+            gap: 12px;
+            align-items: stretch;
+        }
+
+        .flash-info-col {
+            flex: 1.1;
+            font-size: 12.5px;
+            color: #444444;
+            line-height: 1.45;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .flash-highlight {
+            color: #ea580c;
+            font-weight: 700;
+        }
+
+        .flash-slider-col {
+            flex: 1.3;
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+
+        .flash-slider-col::-webkit-scrollbar {
+            display: none;
+        }
+
+        .deal-badge-card {
+            background-color: #ffffff;
+            border-radius: 10px;
+            padding: 10px 12px;
+            min-width: 130px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            position: relative;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .deal-period {
+            font-size: 12px;
+            font-weight: 600;
+            color: #222222;
+            margin-bottom: 4px;
+        }
+
+        .deal-rate {
+            font-size: 18px;
+            font-weight: 800;
+            color: #ea580c;
+            line-height: 1;
+            margin-bottom: 4px;
+        }
+
+        .deal-strike-rate {
+            font-size: 11px;
+            color: #a0a0a0;
+            text-decoration: line-through;
+            margin-bottom: 8px;
+        }
+
+        .progress-bar {
+            height: 4px;
+            background-color: #e5e7eb;
+            border-radius: 4px;
+            position: relative;
+            margin-bottom: 6px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: #ea580c;
+            border-radius: 4px;
+            width: 85%;
+        }
+
+        .progress-thumb {
+            width: 8px;
+            height: 8px;
+            background-color: #ea580c;
+            border: 2px solid #ffffff;
+            border-radius: 50%;
+            position: absolute;
+            top: -2px;
+            left: 83%;
+        }
+
+        .deal-placed {
+            font-size: 10px;
+            color: #777777;
+        }
+
+        .deal-stamp {
+            position: absolute;
+            bottom: -8px;
+            right: -8px;
+            font-size: 9px;
+            font-weight: 700;
+            color: rgba(234, 88, 12, 0.25);
+            border: 1px solid rgba(234, 88, 12, 0.25);
+            border-radius: 50%;
+            width: 70px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            transform: rotate(-15deg);
+            pointer-events: none;
+        }
+
+        .section-card {
+            background-color: #ffffff;
+            border-radius: 14px;
+            margin: 0 14px 12px;
+            padding: 16px 16px 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            cursor: pointer;
+        }
+
+        .section-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #222222;
+        }
+
+        .tx-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #f6f6f6;
+            cursor: pointer;
+            transition: background-color 0.1s;
+        }
+
+        .tx-item:last-of-type {
+            border-bottom: none;
+        }
+
+        .tx-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .tx-icon-circle {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background-color: #ea580c;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .tx-title {
+            font-size: 13.5px;
+            font-weight: 500;
+            color: #222222;
+            margin-bottom: 2px;
+        }
+
+        .tx-desc {
+            font-size: 12px;
+            color: #666666;
+            margin-bottom: 2px;
+        }
+
+        .tx-date {
+            font-size: 11px;
+            color: #999999;
+        }
+
+        .tx-amount {
+            font-size: 14px;
+            font-weight: 600;
+            color: #222222;
+            text-align: right;
+        }
+
+        .tx-amount.positive {
+            color: #2bb673;
+        }
+
+        .section-footer-link {
+            text-align: center;
+            padding: 12px 0 4px;
+            font-size: 13px;
+            color: #666666;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        .section-footer-link:active {
+            color: #ea580c;
+        }
+
+        .promo-banner {
+            margin: 0 14px 12px;
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            height: 120px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+            cursor: pointer;
+        }
+
+        .banner-left {
+            flex: 1;
+            background: linear-gradient(135deg, #0056d6 0%, #0040a8 100%);
+            padding: 12px;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .banner-left::after {
+            content: "";
+            position: absolute;
+            right: -10px;
+            bottom: -10px;
+            width: 80px;
+            height: 80px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.25) 0%, transparent 70%);
+        }
+
+        .banner-badge-yellow {
+            background-color: #ffcc00;
+            color: #111111;
+            font-size: 9.5px;
+            font-weight: 800;
+            padding: 3px 6px;
+            border-radius: 4px;
+            display: inline-block;
+            margin-bottom: 6px;
+            width: fit-content;
+        }
+
+        .banner-title-white {
+            font-size: 15px;
+            font-weight: 800;
+            line-height: 1.15;
+            letter-spacing: -0.3px;
+        }
+
+        .banner-right {
+            flex: 1.1;
+            background: linear-gradient(135deg, #f05a22 0%, #d8450e 100%);
+            padding: 12px;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+        }
+
+        .banner-subtitle-small {
+            font-size: 10px;
+            font-weight: 700;
+            opacity: 0.95;
+            margin-bottom: 2px;
+        }
+
+        .banner-big-rate {
+            font-size: 26px;
+            font-weight: 900;
+            line-height: 1;
+            margin-bottom: 6px;
+        }
+
+        .banner-tag-blue {
+            background-color: #004bb5;
+            color: #ffffff;
+            font-size: 8.5px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 3px;
+            display: inline-block;
+            width: fit-content;
+        }
+
+        .transfer-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid #f6f6f6;
+            cursor: pointer;
+            transition: background-color 0.1s;
+        }
+
+        .transfer-item:last-of-type {
+            border-bottom: none;
+        }
+
+        .transfer-item:active {
+            background-color: #fafafa;
+        }
+
+        .shopee-icon-box {
+            width: 38px;
+            height: 38px;
+            border-radius: 8px;
+            background-color: #ee4d2d;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .transfer-detail-title {
+            font-size: 13.5px;
+            font-weight: 500;
+            color: #222222;
+            margin-bottom: 2px;
+        }
+
+        .transfer-detail-sub {
+            font-size: 12px;
+            color: #777777;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .bottom-nav {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 68px;
+            background-color: #ffffff;
+            border-top: 1px solid #eeeeee;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 100;
+            padding: 0 6px;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.03);
+        }
+
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            color: #666666;
+            font-size: 11px;
+            font-weight: 500;
+            height: 100%;
+            cursor: pointer;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            transition: color 0.15s ease;
+        }
+
+        .nav-item svg {
+            width: 24px;
+            height: 24px;
+            margin-bottom: 4px;
+        }
+
+        .nav-item.active {
+            color: #f25c05;
+            font-weight: 600;
+        }
+
+        .nav-item:active {
+            opacity: 0.85;
+        }
+
+        .nav-item.qris-item {
+            position: relative;
+            justify-content: flex-end;
+            padding-bottom: 10px;
+        }
+
+        .qris-circle {
+            width: 54px;
+            height: 54px;
+            background-color: #f25c05;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            top: -22px;
+            box-shadow: 0 4px 10px rgba(242, 92, 5, 0.3);
+            transition: transform 0.2s ease;
+        }
+
+        .nav-item.qris-item:active .qris-circle {
+            transform: scale(0.95);
+        }
+
+        .qris-circle svg {
+            width: 28px;
+            height: 28px;
+            margin: 0;
+        }
+
+        .toast {
+            position: absolute;
+            bottom: 74px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background-color: rgba(30, 30, 30, 0.9);
+            color: #ffffff;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            z-index: 200;
+            white-space: nowrap;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+
+<body>
+    
+    <svg width="0" height="0" style="position: absolute;">
+        <defs>
+            <g id="seabank-icon">
+                <path d="m37.0436 0c-20.4063 0-36.9508266 16.5445-36.9508266 36.9101 0 8.0894 2.6015966 15.569 7.0324366 21.6665 1.5447-.7317 3.17069-1.3821 4.91869-1.9106-4.30894-5.4064-6.86988-12.2763-6.86988-19.7152 0-17.5201 14.26808-31.78826 31.78828-31.78826 17.5201 0 31.7882 14.26816 31.7882 31.78826 0 11.2194-5.8536 21.138-14.7153 26.7883.8537 0 1.7073 0 2.6016-.0406 2.8862-.1626 5.6097-1.4634 7.9268-2.5203 5.8536-6.5447 9.4308-14.756 9.4308-24.2681 0-20.3656-16.5446-36.9101-36.9508-36.9101z" fill="#ea5f00"/>
+                <path d="m60.4574 73.66c-2.0731.691-4.1056 1.0975-6.0568 1.1382-8.2519.3252-14.1868-2.1545-19.8778-4.5934-5.0813-2.1545-9.8373-4.187-15.6909-3.8618-5.5284.4472-9.39013 3.5366-9.55272 3.6585-1.1382.8943-1.3008 2.561-.4065 3.6991.89429 1.1382 2.60162 1.3415 3.73982.4472.0406 0 2.8048-2.1951 6.6259-2.4796 4.4715-.2033 8.5771 1.4633 13.2519 3.4958 5.3251 2.2764 11.26 4.7967 19.1868 5.0406.9756.0407 1.9512 0 2.9674-.0406 2.4796-.0813 5.0406-.5691 7.6015-1.4228 1.3821-.4878 2.1138-1.9918 1.6667-3.3739-.5285-1.4634-2.0732-2.1951-3.4553-1.7073z" fill="#2673dd"/>
+                <path d="m68.9533 61.7451c-2.5203 1.7479-7.6015 4.7153-13.4144 4.9186-7.3983.3252-12.2357-1.8292-17.3982-4.0243-5.4065-2.3577-11.0162-4.7967-19.4307-4.4309-7.8048.2846-14.43073 4.7561-17.68273 7.3576-1.178844.935-1.382093 2.6829-.406495 3.8618.934945 1.1788 2.682895 1.3821 3.861745.4065 2.72355-2.1951 8.21128-5.9349 14.43068-6.1788 7.1951-.2845 11.9511 1.7886 16.9917 3.9837 4.9593 2.1544 10.0406 4.3902 17.3576 4.5121.813 0 1.626 0 2.4796-.0406 7.195-.2846 13.2925-3.8211 16.3413-5.8943 1.2601-.8536 1.5447-2.5609.691-3.821-.8536-1.2195-2.6016-1.5447-3.8211-.6504z" fill="#2673dd"/>
+                <path d="m39.116 59.9188.0813.0406c3.2113 1.3008 6.3007 2.561 9.9186 3.252 10.0405-4.5934 17.0323-14.7153 17.0323-26.4631.0407-16.0161-13.0486-29.06471-29.0647-29.06471s-29.146 13.04861-29.146 29.06471c0 7.317 2.7235 14.0242 7.195 19.1055.8943-.1626 1.7886-.2439 2.7236-.3252 9.2682-.5285 15.6502 2.0731 21.2599 4.3902zm2.0732-19.5933c-.4878-.4878-1.0976-.935-1.8293-1.2602-.7317-.3658-1.5447-.6504-2.3983-.9349-.8943-.2846-1.7073-.6098-2.439-.935-1.7073-.6504-3.1301-1.6259-4.3089-3.008-1.1789-1.3415-1.7073-3.0488-1.7073-5.1219.0406-1.3415.3252-2.5203.813-3.5366.5284-1.0162 1.2195-1.8699 2.1138-2.5203s1.8699-1.1788 2.9674-1.504c1.0976-.3252 2.2764-.4878 3.4959-.4878h.0813c1.8699.0406 3.5366.4065 4.9186 1.0569 1.3821.691 2.6829 1.504 3.9024 2.439l-2.8861 4.1463c-.813-.6098-1.7073-1.0976-2.6016-1.5041-.9349-.4065-2.0731-.6504-3.4146-.7317-1.0162-.0813-1.9512.122-2.7235.6098-.813.4471-1.2195 1.1382-1.2195 2.0325 0 .5284.1219 1.0162.4065 1.4227.2845.4065.691.7724 1.1788 1.0569.4878.3252 1.0163.5285 1.5447.7724.5285.2032 1.0976.4065 1.5854.6097 1.0569.3659 2.1137.813 3.1707 1.3415 1.0568.5284 1.9918 1.1788 2.8454 1.9105.8537.7317 1.5041 1.626 2.0325 2.6422.4878 1.0163.7317 2.1951.6911 3.5772-.0407 1.3415-.3252 2.561-.813 3.5772-.5285 1.0569-1.2602 1.9106-2.1545 2.6423-.9349.7317-1.9918 1.2601-3.2113 1.626-1.2195.3658-2.5609.5284-3.9837.4878-1.3414-.0407-2.5609-.2033-3.6585-.5691-1.0975-.3659-2.1138-.7724-3.0081-1.2602s-1.626-.9756-2.2764-1.504c-.6504-.4472-1.0975-.8537-1.3821-1.1789l2.9675-4.1869c.9756.9349 2.1138 1.7073 3.4552 2.317 1.3415.6504 2.7236.9756 4.1463.9756 1.2195.0407 2.2358-.2439 3.1301-.7723.8943-.5285 1.3007-1.3415 1.3414-2.3577 0-.7724-.2439-1.3821-.7723-1.8699z" fill="#ea5f00"/>
+            </g>
+            <g id="user-avatar-icon">
+                <circle cx="12" cy="12" r="10" fill="#ea580c"/>
+                <circle cx="12" cy="8" r="3" fill="#ffffff"/>
+                <path fill="#ffffff" d="M12 19.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/>
+            </g>
+        </defs>
+    </svg>
+
+    <div class="mobile-screen">
+
+        <div class="scrollable-content">
+
+            <div class="top-header">
+                <div class="user-profile">
+                    <svg width="40" height="40" viewBox="0 0 24 24" style="flex-shrink: 0;">
+                        <use href="#user-avatar-icon" />
+                    </svg>
+                    <div class="user-text">
+                        <h1>Muhammad Lukma...</h1>
+                        <div class="account-no-wrap" onclick="copyAccountNo()" title="Salin nomor rekening">
+                            <span>No. Rekening: 9012 3567 0345</span>
+                            
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#777777"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="header-actions">
+                    
+                    <div class="header-btn" title="Promo & Hadiah">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#222222" stroke-width="1.8"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 12 20 22 4 22 4 12"></polyline>
+                            <rect x="2" y="7" width="20" height="5"></rect>
+                            <line x1="12" y1="22" x2="12" y2="7"></line>
+                            <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path>
+                            <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path>
+                        </svg>
+                    </div>
+
+                    <div class="header-btn" title="Notifikasi">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#222222" stroke-width="1.8"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                        </svg>
+                        <div class="badge-count">3</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="balance-card">
+                <div class="balance-top-row">
+                    <div class="balance-label-wrap" onclick="toggleBalanceVisibility()" title="Tampilkan/Sembunyikan Saldo">
+                        <span>Total Saldo</span>
+                        
+                        <span id="eyeIcon">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <path
+                                    d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24">
+                                </path>
+                                <line x1="1" y1="1" x2="23" y2="23"></line>
+                            </svg>
+                        </span>
+                    </div>
+
+                    <div class="history-pill-btn" onclick="scrollToTransactions()">
+                        <span>Riwayat</span>
+                        <span>&#10095;</span>
+                    </div>
+                </div>
+
+                <div class="main-balance" id="mainBalanceDisplay">
+                    <span class="curr">Rp</span>
+                    <span id="totalSaldoValue">******</span>
+                </div>
+
+                <div class="balance-sub-row">
+                    
+                    <div class="sub-col">
+                        <div class="sub-col-title">
+                            <span>Tabungan</span>
+                            <span>&#10095;</span>
+                        </div>
+                        <div class="sub-col-amount" id="tabunganValue">Rp ****</div>
+                        <div class="sub-col-desc">s/d 3,5% p.a. cair harian</div>
+                    </div>
+
+                    <div class="sub-col">
+                        <div class="sub-col-title">
+                            <span>Deposito</span>
+                            <span>&#10095;</span>
+                        </div>
+                        <div class="sub-col-amount">
+                            <span id="depositoValue">Rp ****</span>
+                            <span class="buka-deposito-badge">Buka Deposito</span>
+                        </div>
+                        <div class="sub-col-desc">s/d 6% p.a.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="features-card">
+                
+                <div class="feature-item" onclick="goToTransfer()" title="Transfer">
+                    <div class="feature-icon-box">
+                        <svg viewBox="0 0 40 40">
+                            <rect x="4" y="4" width="32" height="32" rx="7" class="orange" />
+                            
+                            <path d="M27.5 18V14.5C27.5 13.4 26.6 12.5 25.5 12.5H13.5M16.5 9.5L13 12.5L16.5 15.5" stroke="#FFF"
+                                stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+                            
+                            <path d="M12.5 22V25.5C12.5 26.6 13.4 27.5 14.5 27.5H26.5M23.5 24.5L27 27.5L23.5 30.5" stroke="#FFF"
+                                stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+                        </svg>
+                    </div>
+                    <span class="feature-label">Transfer</span>
+                </div>
+
+                <div class="feature-item" title="Top Up & Tagihan">
+                    <div class="feature-icon-box">
+                        <svg viewBox="0 0 40 40">
+                            <rect x="8" y="4" width="20" height="31" rx="4" class="orange" />
+                            <line x1="15" y1="8.5" x2="21" y2="8.5" stroke="#FFF" stroke-width="2" stroke-linecap="round" />
+                            <circle cx="27" cy="28" r="9.5" fill="#FFF" />
+                            <circle cx="27" cy="28" r="8" class="orange" />
+                            <text x="27" y="31.5" text-anchor="middle" fill="#FFF" font-size="9.5" font-weight="bold"
+                                font-family="Arial, sans-serif">Rp</text>
+                        </svg>
+                    </div>
+                    <span class="feature-label">Top Up &<br>Tagihan</span>
+                </div>
+
+                <div class="feature-item" title="Top Up E-Wallet">
+                    <div class="feature-icon-box">
+                        <svg viewBox="0 0 40 40">
+                            <path
+                                d="M7 11C7 8.79 8.79 7 11 7H29C30.1 7 31 7.9 31 9V11H11C9.9 11 9 11.9 9 13C9 14.1 9.9 15 11 15H33C34.1 15 35 15.9 35 17V30C35 32.21 33.21 34 31 34H11C8.79 34 7 32.21 7 30V11Z"
+                                class="orange" />
+                            <circle cx="29" cy="24.5" r="2.2" fill="#FFF" />
+                        </svg>
+                    </div>
+                    <span class="feature-label">Top Up<br>E-Wallet</span>
+                </div>
+
+                <div class="feature-item" title="Undang Teman">
+                    <div class="feature-icon-box">
+                        <svg viewBox="0 0 40 40">
+                            <path d="M24 7C27.31 7 30 9.69 30 13C30 16.31 27.31 19 24 19" stroke="#F59300" stroke-width="2.5"
+                                stroke-linecap="round" fill="none" />
+                            <path d="M27 23C31.5 23.5 35 27 35 31.5V33" stroke="#F59300" stroke-width="2.5"
+                                stroke-linecap="round" fill="none" />
+                            <circle cx="17" cy="13" r="6" class="amber" />
+                            <path d="M6 32.5C6 26.7 10.9 22 17 22C23.1 22 28 26.7 28 32.5V34H6V32.5Z" class="amber" />
+                        </svg>
+                    </div>
+                    <span class="feature-label">Undang<br>Teman</span>
+                </div>
+
+                <div class="feature-item" title="Deposito">
+                    <div class="feature-icon-box">
+                        <svg viewBox="0 0 40 40">
+                            <path d="M15 9L13 5.5C12.7 5 13.1 4.5 13.7 4.5H26.3C26.9 4.5 27.3 5 27 5.5L25 9H15Z"
+                                class="amber" />
+                            <rect x="14.5" y="9" width="11" height="2.2" rx="1" fill="#FFF" />
+                            <path
+                                d="M15 11.2H25C30.5 14.5 33 20.5 32.5 27.5C32.2 31.8 28.8 35 24.5 35H15.5C11.2 35 7.8 31.8 7.5 27.5C7 20.5 9.5 14.5 15 11.2Z"
+                                class="amber" />
+                            <text x="20" y="27" text-anchor="middle" fill="#FFF" font-size="11" font-weight="bold"
+                                font-family="Arial, sans-serif">Rp</text>
+                        </svg>
+                    </div>
+                    <span class="feature-label">Deposito</span>
+                </div>
+
+                <div class="feature-item" title="Tarik Tunai">
+                    <div class="feature-icon-box">
+                        <svg viewBox="0 0 40 40">
+                            <rect x="4" y="4" width="32" height="32" rx="7" class="orange" />
+                            <path d="M20 11V28M20 28L13.5 21.5M20 28L26.5 21.5" stroke="#FFF" stroke-width="2.8"
+                                stroke-linecap="round" stroke-linejoin="round" fill="none" />
+                        </svg>
+                    </div>
+                    <span class="feature-label">Tarik Tunai</span>
+                </div>
+
+                <div class="feature-item" title="Pinjaman">
+                    <div class="feature-icon-box">
+                        <svg viewBox="0 0 40 40">
+                            
+                            <circle cx="20.5" cy="14" r="9.5" class="orange" />
+                            <text x="20.5" y="18" text-anchor="middle" fill="#FFF" font-size="11" font-weight="bold"
+                                font-family="Arial, sans-serif">Rp</text>
+                            
+                            <path
+                                d="M8.5 26C8.5 24.9 9.4 24 10.5 24H18.5C19.8 24 20.8 25 20.8 26.2C20.8 27.2 20 28 19 28H15.5C14.9 28 14.5 28.4 14.5 29C14.5 29.6 14.9 30 15.5 30H23.2C24.1 30 24.9 29.6 25.4 28.9L29.1 24.3C29.8 23.4 31.1 23.2 32 23.9C32.9 24.6 33.1 25.9 32.4 26.8L27.5 33.1C26.4 34.4 24.8 35.2 23.1 35.2H11C9.6 35.2 8.5 34.1 8.5 32.7V26Z"
+                                class="orange" />
+                        </svg>
+                    </div>
+                    <span class="feature-label">Pinjaman</span>
+                </div>
+
+                <div class="feature-item" title="Lihat Semua">
+                    <div class="feature-icon-box">
+                        <svg viewBox="0 0 40 40">
+                            <rect x="4" y="4" width="32" height="32" rx="7" class="orange" />
+                            <circle cx="13" cy="20" r="2.2" fill="#FFF" />
+                            <circle cx="20" cy="20" r="2.2" fill="#FFF" />
+                            <circle cx="27" cy="20" r="2.2" fill="#FFF" />
+                        </svg>
+                    </div>
+                    <span class="feature-label">Lihat Semua</span>
+                </div>
+            </div>
+
+            <div class="flash-deals-card">
+                <div class="flash-deals-header">
+                    <div class="flash-deals-title">
+                        
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ea580c" stroke-width="2.2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="13" r="8"></circle>
+                            <line x1="12" y1="2" x2="12" y2="5"></line>
+                            <line x1="9" y1="2" x2="15" y2="2"></line>
+                            <path d="M13 10l-3 4h4l-1 4" fill="#ea580c"></path>
+                        </svg>
+                        <span>Deposito Flash Deals</span>
+                    </div>
+                    <span>&#9652;</span>
+                </div>
+
+                <div class="flash-deals-content">
+                    <div class="flash-info-col">
+                        <div>Total <span class="flash-highlight">Rp 26 miliar</span> telah ditempatkan pada periode ini.</div>
+                        <div style="margin-top: 8px;">
+                            Nantikan Deposito Flash Deals berikutnya pada <span class="flash-highlight">Setiap Kamis pk 19.00 WIB</span>
+                        </div>
+                    </div>
+
+                    <div class="flash-slider-col">
+                        
+                        <div class="deal-badge-card">
+                            <div class="deal-period">1 bulan</div>
+                            <div class="deal-rate">7,5% p.a.</div>
+                            <div class="deal-strike-rate">4,25% p.a.</div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 80%;"></div>
+                                <div class="progress-thumb" style="left: 78%;"></div>
+                            </div>
+                            <div class="deal-placed">Rp 16 miliar ditempatkan</div>
+                            <div class="deal-stamp">SELESAI DALAM 2 JAM</div>
+                        </div>
+
+                        <div class="deal-badge-card">
+                            <div class="deal-period">3 bulan</div>
+                            <div class="deal-rate">7,5% p.a.</div>
+                            <div class="deal-strike-rate">5,25% p.a.</div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 60%;"></div>
+                                <div class="progress-thumb" style="left: 58%;"></div>
+                            </div>
+                            <div class="deal-placed">Rp 6 miliar ditempatkan</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-card" id="historySection">
+                <div class="section-header">
+                    <span class="section-title">Riwayat Transaksi</span>
+                    <span style="color: #999;">&#10095;</span>
+                </div>
+
+                <div class="tx-item" onclick="viewProof()" title="Lihat Bukti Transaksi">
+                    <div class="tx-left">
+                        <div class="tx-icon-circle">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="#FFFFFF">
+                                <circle cx="12" cy="12" r="7" fill="none" stroke="#FFFFFF" stroke-width="2" />
+                                <line x1="9" y1="12" x2="15" y2="12" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" />
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="tx-title">SeaBank Pinjam</div>
+                            <div class="tx-desc">Pembayaran Pinjaman</div>
+                            <div class="tx-date">28 Nov 2026, 10:07</div>
+                        </div>
+                    </div>
+                    <div class="tx-amount">-Rp 200.000</div>
+                </div>
+
+                <div class="tx-item" onclick="viewProof()" title="Lihat Bukti Transaksi">
+                    <div class="tx-left">
+                        <svg width="38" height="38" viewBox="0 0 24 24" style="flex-shrink: 0;">
+                            <use href="#user-avatar-icon" />
+                        </svg>
+                        <div>
+                            <div class="tx-title">Muhammad Wildan Al...</div>
+                            <div class="tx-desc">Transfer</div>
+                            <div class="tx-date">28 Nov 2026, 10:07</div>
+                        </div>
+                    </div>
+                    <div class="tx-amount positive">+Rp 200.000</div>
+                </div>
+
+                <div class="tx-item" onclick="viewProof()" title="Lihat Bukti Transaksi">
+                    <div class="tx-left">
+                        <div class="tx-icon-circle">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="#FFFFFF">
+                                <circle cx="12" cy="12" r="7" fill="none" stroke="#FFFFFF" stroke-width="2" />
+                                <line x1="9" y1="12" x2="15" y2="12" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" />
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="tx-title">SeaBank Pinjam</div>
+                            <div class="tx-desc">Pembayaran Pinjaman</div>
+                            <div class="tx-date">21 Nov 2026, 04:16</div>
+                        </div>
+                    </div>
+                    <div class="tx-amount">-Rp 99.019</div>
+                </div>
+
+                <div class="section-footer-link">
+                    <span>Transaksi lainnya</span>
+                    <span>&#10095;</span>
+                </div>
+            </div>
+
+            <div class="promo-banner">
+                
+                <div class="banner-left">
+                    <div class="banner-badge-yellow">BUNGA TABUNGAN 3,5% P.A.</div>
+                    <div class="banner-title-white">CAIR<br>SETIAP<br>HARI</div>
+                </div>
+
+                <div class="banner-right">
+                    <div class="banner-subtitle-small">BUNGA DEPOSITO S.D.</div>
+                    <div class="banner-big-rate">6% <span style="font-size: 14px;">P.A.</span></div>
+                    <div class="banner-tag-blue">JATUH TEMPO 1, 3, 6 & 12 BULAN</div>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <div class="section-header">
+                    <span class="section-title">Transfer Terakhir</span>
+                    <span style="color: #999;">&#10095;</span>
+                </div>
+
+                <div class="transfer-item" onclick="goToTransfer('Muhammad Wildan Al Musthofa', '901181563942')">
+                    <svg width="38" height="38" viewBox="0 0 24 24" style="flex-shrink: 0;">
+                        <use href="#user-avatar-icon" />
+                    </svg>
+                    <div>
+                        <div class="transfer-detail-title">Muhammad Wildan Al Musthofa</div>
+                        <div class="transfer-detail-sub">
+                            
+                            <svg width="14" height="15" viewBox="0 0 74 81">
+                                <use href="#seabank-icon" />
+                            </svg>
+                            <span>SeaBank: 901181563942</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="transfer-item" onclick="goToTransfer('Moh Muzakki', '008601160900500')">
+                    <svg width="38" height="38" viewBox="0 0 24 24" style="flex-shrink: 0;">
+                        <use href="#user-avatar-icon" />
+                    </svg>
+                    <div>
+                        <div class="transfer-detail-title">Moh Muzakki</div>
+                        <div class="transfer-detail-sub">
+                            <span>BRI: 008601160900500</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="transfer-item" onclick="goToTransfer('Shopeepay Ahmxx', '085746307306')">
+                    <div class="shopee-icon-box">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="#FFFFFF">
+                            <path
+                                d="M19 7h-3V6a4 4 0 0 0-8 0v1H5a1 1 0 0 0-1 1v11a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V8a1 1 0 0 0-1-1zm-9-1a2 2 0 0 1 4 0v1h-4V6zm7 8.5c0 1.5-1.2 2.5-3 2.5-1.5 0-2.5-.8-2.8-1.8l1.4-.6c.2.5.7.9 1.4.9.8 0 1.3-.4 1.3-1s-.5-.9-1.5-1.2c-1.8-.5-2.8-1.2-2.8-2.6 0-1.4 1.2-2.4 2.8-2.4 1.4 0 2.3.7 2.6 1.6l-1.3.6c-.2-.4-.6-.7-1.3-.7-.7 0-1.2.4-1.2.9s.4.8 1.4 1.1c1.9.5 2.9 1.2 2.9 2.7z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="transfer-detail-title">Shopeepay Ahmxx Tsaxxx Novx...</div>
+                        <div class="transfer-detail-sub">
+                            <span>ShopeePay: 085746307306</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-footer-link">
+                    <span>Transaksi lainnya</span>
+                    <span>&#10095;</span>
+                </div>
+            </div>
+
+        </div>
+
+        <nav class="bottom-nav">
+            
+            <a href="#beranda" class="nav-item active">
+                <svg viewBox="0 0 24 24" fill="#f25c05">
+                    <path
+                        d="M11.35 3.24a1 1 0 0 1 1.3 0l7.5 6.43c.22.19.35.47.35.76V19.5a1.5 1.5 0 0 1-1.5 1.5h-4.5v-5.5a1 1 0 0 0-1-1h-3a1 1 0 0 0-1 1V21H5a1.5 1.5 0 0 1-1.5-1.5v-9.07c0-.29.13-.57.35-.76l7.5-6.43z" />
+                </svg>
+                <span>Beranda</span>
+            </a>
+
+            <a href="javascript:void(0)" class="nav-item" onclick="goToTransfer()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#666666" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="M19 8H5l4-4" />
+                    <path d="M5 16h14l-4 4" />
+                </svg>
+                <span>Bayar/Transfer</span>
+            </a>
+
+            <a href="javascript:void(0)" class="nav-item qris-item" onclick="goToTransfer()" title="Scan QRIS">
+                <div class="qris-circle">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        
+                        <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+                        <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+                        <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+                        <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+                        
+                        <rect x="6.5" y="6.5" width="3.8" height="3.8" rx="0.6" />
+                        <rect x="13.7" y="6.5" width="3.8" height="3.8" rx="0.6" />
+                        
+                        <line x1="5.5" y1="12.2" x2="18.5" y2="12.2" />
+                        
+                        <rect x="6.5" y="14.2" width="3.8" height="3.8" rx="0.6" />
+                        <path d="M13.8 18v-2.2a1.1 1.1 0 0 1 2.2 0v1.1a1.1 1.1 0 0 0 2.2 0V14.5" />
+                    </svg>
+                </div>
+                <span>QRIS</span>
+            </a>
+
+            <a href="#deposito" class="nav-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#666666" stroke-width="1.8" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    
+                    <path d="M9 5.5c-.8-1-.5-2.5.8-2.5h4.4c1.3 0 1.6 1.5.8 2.5L13.8 7h-3.6L9 5.5z" />
+                    <path d="M10.2 7C6.8 8.2 5 11.2 5 14.8 5 18.8 7.8 21 12 21s7-2.2 7-6.2c0-3.6-1.8-6.6-5.2-7.8" />
+                    
+                    <text x="12" y="16.5" text-anchor="middle" fill="#666666" stroke="none" font-size="7.5"
+                        font-weight="700" font-family="sans-serif">Rp</text>
+                </svg>
+                <span>Deposito</span>
+            </a>
+
+            <a href="#saya" class="nav-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#666666" stroke-width="1.9" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <circle cx="12" cy="8" r="3.8" />
+                    <path d="M5 19.5c0-3.2 3.1-5.5 7-5.5s7 2.3 7 5.5" />
+                </svg>
+                <span>Saya</span>
+            </a>
+        </nav>
+
+        <div class="toast" id="toastMsg">Nomor rekening berhasil disalin</div>
+
+    </div>
+
+    <script>
+        let isBalanceVisible = false;
+        const totalSaldoEl = document.getElementById("totalSaldoValue");
+        const tabunganEl = document.getElementById("tabunganValue");
+        const depositoEl = document.getElementById("depositoValue");
+        const eyeIconEl = document.getElementById("eyeIcon");
+        const toastEl = document.getElementById("toastMsg");
+
+        const REAL_TOTAL = "1.250.000";
+        const REAL_TABUNGAN = "250.000";
+        const REAL_DEPOSITO = "1.000.000";
+
+        function toggleBalanceVisibility() {
+            isBalanceVisible = !isBalanceVisible;
+            if (isBalanceVisible) {
+                totalSaldoEl.textContent = REAL_TOTAL;
+                tabunganEl.textContent = "Rp " + REAL_TABUNGAN;
+                depositoEl.textContent = "Rp " + REAL_DEPOSITO;
+                eyeIconEl.innerHTML = `
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                `;
+            } else {
+                totalSaldoEl.textContent = "******";
+                tabunganEl.textContent = "Rp ****";
+                depositoEl.textContent = "Rp ****";
+                eyeIconEl.innerHTML = `
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                        <line x1="1" y1="1" x2="23" y2="23"></line>
+                    </svg>
+                `;
+            }
+        }
+
+        function copyAccountNo() {
+            const accNo = "901235670345";
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(accNo).catch(() => { });
+            }
+            showToast("Nomor rekening berhasil disalin");
+        }
+
+        function showToast(msg) {
+            toastEl.textContent = msg;
+            toastEl.classList.add("show");
+            setTimeout(() => {
+                toastEl.classList.remove("show");
+            }, 2000);
+        }
+
+        function goToTransfer(recipientName, accountNo) {
+            if (recipientName) {
+                window.location.href = "input.html?name=" + encodeURIComponent(recipientName) + "&acc=" + encodeURIComponent(accountNo || "");
+            } else {
+                window.location.href = "input.html";
+            }
+        }
+
+        function viewProof() {
+            window.location.href = "bukti.html";
+        }
+
+        function scrollToTransactions() {
+            const el = document.getElementById("historySection");
+            if (el) {
+                el.scrollIntoView({ behavior: "smooth" });
+            }
+        }
+    </script>
+</body>
+
+</html>

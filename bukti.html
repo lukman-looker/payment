@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Bukti Transaksi SeaBank</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background-color: #e5e5e5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: #222222;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 390px;
+            background-color: #f6f7f9;
+            padding: 28px 16px 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            border-radius: 12px;
+            overflow: hidden;
+            box-sizing: border-box;
+            min-height: 812px;
+            justify-content: space-between;
+        }
+
+        .main-content {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        @media (max-width: 480px) {
+            body {
+                background-color: #f6f7f9;
+            }
+
+            .container {
+                max-width: 100%;
+                border-radius: 0;
+                box-shadow: none;
+                min-height: 100vh;
+                padding: 24px 14px 20px;
+            }
+        }
+
+        .header-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: opacity 0.15s;
+        }
+
+        .header-logo:hover {
+            opacity: 0.85;
+        }
+
+        .seabank-logo-img {
+            height: 32px;
+            width: auto;
+            display: block;
+        }
+
+        .subtitle {
+            font-size: 13.5px;
+            color: #666666;
+            font-weight: 400;
+            margin-bottom: 12px;
+        }
+
+        .amount-header {
+            display: flex;
+            align-items: baseline;
+            justify-content: center;
+            gap: 6px;
+            margin-bottom: 20px;
+            color: #111111;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        .amount-header:active {
+            transform: scale(0.98);
+        }
+
+        .amount-header .currency {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .amount-header .nominal {
+            font-size: 30px;
+            font-weight: 700;
+            letter-spacing: -0.4px;
+        }
+
+        .receipt-card {
+            width: 100%;
+            background-color: #ffffff;
+            border-radius: 12px;
+            padding: 4px 16px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
+            box-sizing: border-box;
+        }
+
+        .row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding: 13px 0;
+            border-bottom: 1px solid #f2f2f2;
+            gap: 12px;
+        }
+
+        .row.center-y {
+            align-items: center;
+        }
+
+        .row:last-child {
+            border-bottom: none;
+        }
+
+        .row-label {
+            font-size: 13px;
+            color: #666666;
+            flex-shrink: 0;
+        }
+
+        .account-info {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            text-align: right;
+        }
+
+        .account-name-wrap {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            margin-bottom: 4px;
+        }
+
+        .avatar-circle {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background-color: #e85800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .account-name {
+            font-size: 13.5px;
+            font-weight: 500;
+            color: #111111;
+        }
+
+        .sub-detail {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 12px;
+            color: #777777;
+        }
+
+        .payment-method {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13.5px;
+            font-weight: 500;
+            color: #111111;
+        }
+
+        .row-value {
+            font-size: 13.5px;
+            color: #111111;
+            text-align: right;
+            font-weight: 400;
+            line-height: 1.4;
+            word-break: break-all;
+        }
+
+        .footer-wrap {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 18px;
+        }
+
+        .help-link {
+            font-size: 13px;
+            color: #1e73e8;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .footer-note {
+            margin-top: 12px;
+            font-size: 12px;
+            color: #9e9e9e;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+    
+    <svg width="0" height="0" style="position: absolute;">
+        <defs>
+            <g id="seabank-icon">
+                <path d="m37.0436 0c-20.4063 0-36.9508266 16.5445-36.9508266 36.9101 0 8.0894 2.6015966 15.569 7.0324366 21.6665 1.5447-.7317 3.17069-1.3821 4.91869-1.9106-4.30894-5.4064-6.86988-12.2763-6.86988-19.7152 0-17.5201 14.26808-31.78826 31.78828-31.78826 17.5201 0 31.7882 14.26816 31.7882 31.78826 0 11.2194-5.8536 21.138-14.7153 26.7883.8537 0 1.7073 0 2.6016-.0406 2.8862-.1626 5.6097-1.4634 7.9268-2.5203 5.8536-6.5447 9.4308-14.756 9.4308-24.2681 0-20.3656-16.5446-36.9101-36.9508-36.9101z" fill="#ea5f00"/>
+                <path d="m60.4574 73.66c-2.0731.691-4.1056 1.0975-6.0568 1.1382-8.2519.3252-14.1868-2.1545-19.8778-4.5934-5.0813-2.1545-9.8373-4.187-15.6909-3.8618-5.5284.4472-9.39013 3.5366-9.55272 3.6585-1.1382.8943-1.3008 2.561-.4065 3.6991.89429 1.1382 2.60162 1.3415 3.73982.4472.0406 0 2.8048-2.1951 6.6259-2.4796 4.4715-.2033 8.5771 1.4633 13.2519 3.4958 5.3251 2.2764 11.26 4.7967 19.1868 5.0406.9756.0407 1.9512 0 2.9674-.0406 2.4796-.0813 5.0406-.5691 7.6015-1.4228 1.3821-.4878 2.1138-1.9918 1.6667-3.3739-.5285-1.4634-2.0732-2.1951-3.4553-1.7073z" fill="#2673dd"/>
+                <path d="m68.9533 61.7451c-2.5203 1.7479-7.6015 4.7153-13.4144 4.9186-7.3983.3252-12.2357-1.8292-17.3982-4.0243-5.4065-2.3577-11.0162-4.7967-19.4307-4.4309-7.8048.2846-14.43073 4.7561-17.68273 7.3576-1.178844.935-1.382093 2.6829-.406495 3.8618.934945 1.1788 2.682895 1.3821 3.861745.4065 2.72355-2.1951 8.21128-5.9349 14.43068-6.1788 7.1951-.2845 11.9511 1.7886 16.9917 3.9837 4.9593 2.1544 10.0406 4.3902 17.3576 4.5121.813 0 1.626 0 2.4796-.0406 7.195-.2846 13.2925-3.8211 16.3413-5.8943 1.2601-.8536 1.5447-2.5609.691-3.821-.8536-1.2195-2.6016-1.5447-3.8211-.6504z" fill="#2673dd"/>
+                <path d="m39.116 59.9188.0813.0406c3.2113 1.3008 6.3007 2.561 9.9186 3.252 10.0405-4.5934 17.0323-14.7153 17.0323-26.4631.0407-16.0161-13.0486-29.06471-29.0647-29.06471s-29.146 13.04861-29.146 29.06471c0 7.317 2.7235 14.0242 7.195 19.1055.8943-.1626 1.7886-.2439 2.7236-.3252 9.2682-.5285 15.6502 2.0731 21.2599 4.3902zm2.0732-19.5933c-.4878-.4878-1.0976-.935-1.8293-1.2602-.7317-.3658-1.5447-.6504-2.3983-.9349-.8943-.2846-1.7073-.6098-2.439-.935-1.7073-.6504-3.1301-1.6259-4.3089-3.008-1.1789-1.3415-1.7073-3.0488-1.7073-5.1219.0406-1.3415.3252-2.5203.813-3.5366.5284-1.0162 1.2195-1.8699 2.1138-2.5203s1.8699-1.1788 2.9674-1.504c1.0976-.3252 2.2764-.4878 3.4959-.4878h.0813c1.8699.0406 3.5366.4065 4.9186 1.0569 1.3821.691 2.6829 1.504 3.9024 2.439l-2.8861 4.1463c-.813-.6098-1.7073-1.0976-2.6016-1.5041-.9349-.4065-2.0731-.6504-3.4146-.7317-1.0162-.0813-1.9512.122-2.7235.6098-.813.4471-1.2195 1.1382-1.2195 2.0325 0 .5284.1219 1.0162.4065 1.4227.2845.4065.691.7724 1.1788 1.0569.4878.3252 1.0163.5285 1.5447.7724.5285.2032 1.0976.4065 1.5854.6097 1.0569.3659 2.1137.813 3.1707 1.3415 1.0568.5284 1.9918 1.1788 2.8454 1.9105.8537.7317 1.5041 1.626 2.0325 2.6422.4878 1.0163.7317 2.1951.6911 3.5772-.0407 1.3415-.3252 2.561-.813 3.5772-.5285 1.0569-1.2602 1.9106-2.1545 2.6423-.9349.7317-1.9918 1.2601-3.2113 1.626-1.2195.3658-2.5609.5284-3.9837.4878-1.3414-.0407-2.5609-.2033-3.6585-.5691-1.0975-.3659-2.1138-.7724-3.0081-1.2602s-1.626-.9756-2.2764-1.504c-.6504-.4472-1.0975-.8537-1.3821-1.1789l2.9675-4.1869c.9756.9349 2.1138 1.7073 3.4552 2.317 1.3415.6504 2.7236.9756 4.1463.9756 1.2195.0407 2.2358-.2439 3.1301-.7723.8943-.5285 1.3007-1.3415 1.3414-2.3577 0-.7724-.2439-1.3821-.7723-1.8699z" fill="#ea5f00"/>
+            </g>
+            <g id="user-avatar-icon">
+                <circle cx="12" cy="12" r="10" fill="#ea580c"/>
+                <circle cx="12" cy="8" r="3" fill="#ffffff"/>
+                <path fill="#ffffff" d="M12 19.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/>
+            </g>
+        </defs>
+    </svg>
+
+    <div class="container">
+        <div class="main-content">
+            
+            <div class="header-logo" onclick="window.location.href='index.html'" title="Kembali ke Beranda">
+                <img src="40abe4c7131b49d2bd27d9994c405e58.svg" alt="SeaBank" class="seabank-logo-img">
+            </div>
+
+            <div class="subtitle">Bukti Transaksi</div>
+
+            <div class="amount-header" onclick="window.location.href='input.html'" title="Ubah nominal di halaman transfer">
+                <span class="currency">Rp</span>
+                <span class="nominal" id="nominalHeader">10.000</span>
+            </div>
+
+            <div class="receipt-card">
+                
+                <div class="row">
+                    <div class="row-label">Dari</div>
+                    <div class="account-info">
+                        <div class="account-name-wrap">
+                            <svg width="22" height="22" viewBox="0 0 24 24" style="flex-shrink: 0;">
+                                <use href="#user-avatar-icon" />
+                            </svg>
+                            <span class="account-name">Muhammad Lukman Hakim</span>
+                        </div>
+                        <div class="sub-detail">
+                            <svg width="14" height="15" viewBox="0 0 74 81">
+                                <use href="#seabank-icon" />
+                            </svg>
+                            <span>SeaBank: ********0345</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="row-label">Ke</div>
+                    <div class="account-info">
+                        <div class="account-name-wrap">
+                            <div class="avatar-circle">
+                                
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="#FFFFFF">
+                                    <path
+                                        d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v4h5a1 1 0 0 1 1 1v11h-6v-4h-3v4H4zm3-13v2h2V8H7zm0 4v2h2v-2H7zm0 4v2h2v-2H7zm4-8v2h2V8h-2zm0 4v2h2v-2h-2zm5 0v2h2v-2h-2zm0 4v2h2v-2h-2z" />
+                                </svg>
+                            </div>
+                            <span class="account-name">WARKOP SAE GEDANGAN</span>
+                        </div>
+                        <div class="sub-detail">
+                            <span>SIDOARJO</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row center-y">
+                    <div class="row-label">Nama Acquirer</div>
+                    <div class="row-value">BANK BRI</div>
+                </div>
+
+                <div class="row center-y">
+                    <div class="row-label">Metode Pembayaran</div>
+                    <div class="payment-method">
+                        <svg width="20" height="22" viewBox="0 0 74 81">
+                            <use href="#seabank-icon" />
+                        </svg>
+                        <span>SeaBank</span>
+                    </div>
+                </div>
+
+                <div class="row center-y">
+                    <div class="row-label">Jumlah</div>
+                    <div class="row-value" id="nominalRow">Rp 10.000</div>
+                </div>
+
+                <div class="row center-y">
+                    <div class="row-label">No. Transaksi</div>
+                    <div class="row-value" id="txIdRow">2026112043501065105726247</div>
+                </div>
+
+                <div class="row center-y">
+                    <div class="row-label">No. Referensi</div>
+                    <div class="row-value">00F8001VT1J7</div>
+                </div>
+
+                <div class="row center-y">
+                    <div class="row-label">Terminal ID</div>
+                    <div class="row-value">A01</div>
+                </div>
+
+                <div class="row center-y">
+                    <div class="row-label">Metode Transaksi</div>
+                    <div class="row-value">QRIS</div>
+                </div>
+
+                <div class="row center-y">
+                    <div class="row-label">Waktu Transaksi</div>
+                    <div class="row-value" id="txTimeRow">20 Nov 2026, 23:37</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-wrap">
+            <a href="#" class="help-link">Butuh Bantuan?</a>
+
+            <div class="footer-note">
+                Resi ini merupakan bukti transaksi yang sah.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function formatNominal(val) {
+            const num = parseInt(val, 10);
+            if (isNaN(num) || num <= 0) return "10.000";
+            return num.toLocaleString("id-ID");
+        }
+
+        function formatTransactionTime(dateObj = new Date()) {
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+            const d = dateObj.getDate();
+            const m = months[dateObj.getMonth()];
+            const y = dateObj.getFullYear();
+            const hh = String(dateObj.getHours()).padStart(2, '0');
+            const mm = String(dateObj.getMinutes()).padStart(2, '0');
+            return d + ' ' + m + ' ' + y + ', ' + hh + ':' + mm;
+        }
+
+        function generateTxId(dateObj = new Date()) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}${m}${d}43501065105726247`;
+        }
+
+        function applyAmount(rawVal) {
+            const formatted = formatNominal(rawVal);
+            const nominalHeader = document.getElementById("nominalHeader");
+            const nominalRow = document.getElementById("nominalRow");
+            if (nominalHeader) {
+                nominalHeader.textContent = formatted;
+            }
+            if (nominalRow) {
+                nominalRow.textContent = "Rp " + formatted;
+            }
+        }
+
+        function initAmount() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const param = urlParams.get("amount");
+            if (param && parseInt(param, 10) > 0) {
+                applyAmount(param);
+                try {
+                    localStorage.setItem("transfer_nominal", param);
+                } catch (e) { }
+                return;
+            }
+
+            try {
+                const stored = localStorage.getItem("transfer_nominal");
+                if (stored && parseInt(stored, 10) > 0) {
+                    applyAmount(stored);
+                    return;
+                }
+            } catch (e) { }
+
+            applyAmount("10000");
+        }
+
+        function initTransactionTime() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const paramTime = urlParams.get("time");
+            const paramTxId = urlParams.get("txid");
+            const txTimeEl = document.getElementById("txTimeRow");
+            const txIdEl = document.getElementById("txIdRow");
+
+            let finalTime = "";
+            let finalTxId = "";
+
+            if (paramTime) {
+                finalTime = paramTime;
+                try { localStorage.setItem("transfer_time_locked", paramTime); } catch (e) { }
+            } else {
+                try {
+                    const storedTime = localStorage.getItem("transfer_time_locked");
+                    if (storedTime) {
+                        finalTime = storedTime;
+                    }
+                } catch (e) { }
+            }
+
+            if (paramTxId) {
+                finalTxId = paramTxId;
+                try { localStorage.setItem("transfer_tx_id", paramTxId); } catch (e) { }
+            } else {
+                try {
+                    const storedTxId = localStorage.getItem("transfer_tx_id");
+                    if (storedTxId) {
+                        finalTxId = storedTxId;
+                    }
+                } catch (e) { }
+            }
+
+            if (!finalTime) {
+                const now = new Date();
+                finalTime = formatTransactionTime(now);
+                finalTxId = generateTxId(now);
+                try {
+                    localStorage.setItem("transfer_time_locked", finalTime);
+                    localStorage.setItem("transfer_tx_id", finalTxId);
+                } catch (e) { }
+            }
+
+            if (txTimeEl && finalTime) {
+                txTimeEl.textContent = finalTime;
+            }
+            if (txIdEl && finalTxId) {
+                txIdEl.textContent = finalTxId;
+            }
+        }
+
+        window.addEventListener("DOMContentLoaded", function () {
+            initAmount();
+            initTransactionTime();
+        });
+
+        window.addEventListener("storage", function (e) {
+            if (e.key === "transfer_nominal" && e.newValue) {
+                applyAmount(e.newValue);
+            }
+            if (e.key === "transfer_time_locked" && e.newValue) {
+                const txTimeEl = document.getElementById("txTimeRow");
+                if (txTimeEl) txTimeEl.textContent = e.newValue;
+            }
+            if (e.key === "transfer_tx_id" && e.newValue) {
+                const txIdEl = document.getElementById("txIdRow");
+                if (txIdEl) txIdEl.textContent = e.newValue;
+            }
+        });
+
+        try {
+            if (typeof BroadcastChannel !== "undefined") {
+                const bc = new BroadcastChannel("transfer_sync");
+                bc.onmessage = function (ev) {
+                    if (ev.data) {
+                        if (ev.data.amount) applyAmount(ev.data.amount);
+                        if (ev.data.time) {
+                            const txTimeEl = document.getElementById("txTimeRow");
+                            if (txTimeEl) txTimeEl.textContent = ev.data.time;
+                        }
+                        if (ev.data.txId) {
+                            const txIdEl = document.getElementById("txIdRow");
+                            if (txIdEl) txIdEl.textContent = ev.data.txId;
+                        }
+                    }
+                };
+            }
+        } catch (e) { }
+
+        setInterval(function () {
+            try {
+                const current = localStorage.getItem("transfer_nominal");
+                if (current && parseInt(current, 10) > 0) {
+                    const formatted = formatNominal(current);
+                    const nominalHeader = document.getElementById("nominalHeader");
+                    if (nominalHeader && nominalHeader.textContent !== formatted) {
+                        applyAmount(current);
+                    }
+                }
+
+                const currentTime = localStorage.getItem("transfer_time_locked");
+                if (currentTime) {
+                    const txTimeEl = document.getElementById("txTimeRow");
+                    if (txTimeEl && txTimeEl.textContent !== currentTime) {
+                        txTimeEl.textContent = currentTime;
+                    }
+                }
+
+                const currentTxId = localStorage.getItem("transfer_tx_id");
+                if (currentTxId) {
+                    const txIdEl = document.getElementById("txIdRow");
+                    if (txIdEl && txIdEl.textContent !== currentTxId) {
+                        txIdEl.textContent = currentTxId;
+                    }
+                }
+            } catch (e) { }
+        }, 200);
+    </script>
+</body>
+
+</html>
