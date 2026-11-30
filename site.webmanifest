@@ -7,7 +7,7 @@
   "display": "standalone",
   "orientation": "portrait-primary",
   "background_color": "#ffffff",
-  "theme_color": "#ea580c",
+  "theme_color": "#e5e5e5",
   "categories": [
     "finance",
     "banking",
@@ -33,13 +33,13 @@
       "purpose": "maskable"
     },
     {
-      "src": "40abe4c7131b49d2bd27d9994c405e58.svg",
+      "src": "logo.svg",
       "sizes": "192x192 512x512 any",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
-      "src": "40abe4c7131b49d2bd27d9994c405e58.svg",
+      "src": "logo.svg",
       "sizes": "192x192 512x512 any",
       "type": "image/svg+xml",
       "purpose": "maskable"
