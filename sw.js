@@ -1,4 +1,4 @@
-const CACHE_NAME = 'seabank-pwa-v4';
+const CACHE_NAME = 'seabank-pwa-v5';
 
 self.addEventListener('install', function (event) {
   self.skipWaiting();

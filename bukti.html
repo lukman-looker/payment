@@ -277,13 +277,13 @@
                             <svg width="22" height="22" viewBox="0 0 24 24" style="flex-shrink: 0;">
                                 <use href="#user-avatar-icon" />
                             </svg>
-                            <span class="account-name">Muhammad Lukman Hakim</span>
+                            <span class="account-name" id="senderNameDisplay">Muhammad Lukman Hakim</span>
                         </div>
                         <div class="sub-detail">
                             <svg width="14" height="15" viewBox="0 0 74 81">
                                 <use href="#seabank-icon" />
                             </svg>
-                            <span>SeaBank: ********0345</span>
+                            <span id="senderAccountDisplay">SeaBank: ********0345</span>
                         </div>
                     </div>
                 </div>
@@ -299,17 +299,17 @@
                                         d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v4h5a1 1 0 0 1 1 1v11h-6v-4h-3v4H4zm3-13v2h2V8H7zm0 4v2h2v-2H7zm0 4v2h2v-2H7zm4-8v2h2V8h-2zm0 4v2h2v-2h-2zm5 0v2h2v-2h-2zm0 4v2h2v-2h-2z" />
                                 </svg>
                             </div>
-                            <span class="account-name">WARKOP SAE GEDANGAN</span>
+                            <span class="account-name" id="recipientNameDisplay">WARKOP SAE GEDANGAN</span>
                         </div>
                         <div class="sub-detail">
-                            <span>SIDOARJO</span>
+                            <span id="recipientCityDisplay">SIDOARJO</span>
                         </div>
                     </div>
                 </div>
 
                 <div class="row center-y">
                     <div class="row-label">Nama Acquirer</div>
-                    <div class="row-value">BANK BRI</div>
+                    <div class="row-value" id="acquirerNameDisplay">BANK BRI</div>
                 </div>
 
                 <div class="row center-y">
@@ -399,84 +399,95 @@
             }
         }
 
-        function initAmount() {
-            const urlParams = new URLSearchParams(window.location.search);
-            const param = urlParams.get("amount");
-            if (param && parseInt(param, 10) > 0) {
-                applyAmount(param);
-                try {
-                    localStorage.setItem("transfer_nominal", param);
-                } catch (e) { }
-                return;
-            }
-
+        function refreshBuktiUI() {
             try {
-                const stored = localStorage.getItem("transfer_nominal");
-                if (stored && parseInt(stored, 10) > 0) {
-                    applyAmount(stored);
-                    return;
+                const user = SeaBankDB.getUser();
+                const senderNameEl = document.getElementById("senderNameDisplay");
+                const senderAccEl = document.getElementById("senderAccountDisplay");
+                if (senderNameEl && user.name) {
+                    senderNameEl.textContent = user.name;
+                }
+                if (senderAccEl && user.accountNo) {
+                    const clean = user.cleanAccountNo || user.accountNo.replace(/\s+/g, "");
+                    senderAccEl.textContent = "SeaBank: ********" + (clean.slice(-4) || "0345");
                 }
             } catch (e) { }
 
-            applyAmount("10000");
-        }
-
-        function initTransactionTime() {
             const urlParams = new URLSearchParams(window.location.search);
-            const paramTime = urlParams.get("time");
             const paramTxId = urlParams.get("txid");
-            const txTimeEl = document.getElementById("txTimeRow");
-            const txIdEl = document.getElementById("txIdRow");
+            const paramAmount = urlParams.get("amount");
+            const paramTime = urlParams.get("time");
 
-            let finalTime = "";
-            let finalTxId = "";
+            let targetTx = null;
+            try {
+                if (paramTxId) {
+                    const allTx = SeaBankDB.getTransactions();
+                    targetTx = allTx.find(function (t) {
+                        return t.id === paramTxId || t.txId === paramTxId;
+                    });
+                }
+                if (!targetTx) {
+                    targetTx = SeaBankDB.getLastTransaction();
+                }
+            } catch (e) { }
 
-            if (paramTime) {
-                finalTime = paramTime;
-                try { localStorage.setItem("transfer_time_locked", paramTime); } catch (e) { }
+            if (targetTx) {
+                const amt = paramAmount && parseInt(paramAmount, 10) > 0 ? paramAmount : (targetTx.amount || 10000);
+                applyAmount(amt);
+
+                const txIdEl = document.getElementById("txIdRow");
+                if (txIdEl) {
+                    txIdEl.textContent = paramTxId || targetTx.txId || generateTxId();
+                }
+
+                const txTimeEl = document.getElementById("txTimeRow");
+                if (txTimeEl) {
+                    txTimeEl.textContent = paramTime || targetTx.time || targetTx.date || formatTransactionTime();
+                }
+
+                const recNameEl = document.getElementById("recipientNameDisplay");
+                if (recNameEl && targetTx.recipientName) {
+                    recNameEl.textContent = targetTx.recipientName;
+                }
+
+                const recCityEl = document.getElementById("recipientCityDisplay");
+                if (recCityEl && targetTx.recipientCity) {
+                    recCityEl.textContent = targetTx.recipientCity;
+                }
+
+                const acquirerEl = document.getElementById("acquirerNameDisplay");
+                if (acquirerEl && targetTx.acquirer) {
+                    acquirerEl.textContent = targetTx.acquirer;
+                }
             } else {
-                try {
-                    const storedTime = localStorage.getItem("transfer_time_locked");
-                    if (storedTime) {
-                        finalTime = storedTime;
-                    }
-                } catch (e) { }
-            }
+                if (paramAmount && parseInt(paramAmount, 10) > 0) {
+                    applyAmount(paramAmount);
+                } else {
+                    const stored = localStorage.getItem("transfer_nominal");
+                    applyAmount(stored || "10000");
+                }
 
-            if (paramTxId) {
-                finalTxId = paramTxId;
-                try { localStorage.setItem("transfer_tx_id", paramTxId); } catch (e) { }
-            } else {
-                try {
-                    const storedTxId = localStorage.getItem("transfer_tx_id");
-                    if (storedTxId) {
-                        finalTxId = storedTxId;
-                    }
-                } catch (e) { }
-            }
+                const txIdEl = document.getElementById("txIdRow");
+                if (txIdEl) {
+                    txIdEl.textContent = paramTxId || localStorage.getItem("transfer_tx_id") || generateTxId();
+                }
 
-            if (!finalTime) {
-                const now = new Date();
-                finalTime = formatTransactionTime(now);
-                finalTxId = generateTxId(now);
-                try {
-                    localStorage.setItem("transfer_time_locked", finalTime);
-                    localStorage.setItem("transfer_tx_id", finalTxId);
-                } catch (e) { }
-            }
-
-            if (txTimeEl && finalTime) {
-                txTimeEl.textContent = finalTime;
-            }
-            if (txIdEl && finalTxId) {
-                txIdEl.textContent = finalTxId;
+                const txTimeEl = document.getElementById("txTimeRow");
+                if (txTimeEl) {
+                    txTimeEl.textContent = paramTime || localStorage.getItem("transfer_time_locked") || formatTransactionTime();
+                }
             }
         }
 
         window.addEventListener("DOMContentLoaded", function () {
-            initAmount();
-            initTransactionTime();
+            refreshBuktiUI();
         });
+
+        try {
+            SeaBankDB.onDataChange(function () {
+                refreshBuktiUI();
+            });
+        } catch (e) { }
 
         window.addEventListener("storage", function (e) {
             if (e.key === "transfer_nominal" && e.newValue) {
@@ -511,35 +522,6 @@
             }
         } catch (e) { }
 
-        setInterval(function () {
-            try {
-                const current = localStorage.getItem("transfer_nominal");
-                if (current && parseInt(current, 10) > 0) {
-                    const formatted = formatNominal(current);
-                    const nominalHeader = document.getElementById("nominalHeader");
-                    if (nominalHeader && nominalHeader.textContent !== formatted) {
-                        applyAmount(current);
-                    }
-                }
-
-                const currentTime = localStorage.getItem("transfer_time_locked");
-                if (currentTime) {
-                    const txTimeEl = document.getElementById("txTimeRow");
-                    if (txTimeEl && txTimeEl.textContent !== currentTime) {
-                        txTimeEl.textContent = currentTime;
-                    }
-                }
-
-                const currentTxId = localStorage.getItem("transfer_tx_id");
-                if (currentTxId) {
-                    const txIdEl = document.getElementById("txIdRow");
-                    if (txIdEl && txIdEl.textContent !== currentTxId) {
-                        txIdEl.textContent = currentTxId;
-                    }
-                }
-            } catch (e) { }
-        }, 200);
-
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.register('./sw.js').then(function (reg) {
                 console.log('Service Worker SeaBank aktif:', reg.scope);
@@ -548,6 +530,9 @@
             });
         }
     </script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <script src="db.js"></script>
 </body>
 
 </html>

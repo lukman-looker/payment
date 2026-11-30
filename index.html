@@ -811,6 +811,189 @@
             opacity: 1;
             transform: translateX(-50%) translateY(0);
         }
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.55);
+            display: none;
+            align-items: flex-end;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-sheet {
+            background: #ffffff;
+            width: 100%;
+            max-width: 480px;
+            max-height: 88vh;
+            border-radius: 20px 20px 0 0;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.25);
+            animation: slideUpModal 0.25s ease-out;
+        }
+
+        @keyframes slideUpModal {
+            from {
+                transform: translateY(100%);
+            }
+            to {
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            font-size: 16px;
+            font-weight: 700;
+            color: #222222;
+        }
+
+        .modal-close-btn {
+            background: none;
+            border: none;
+            font-size: 22px;
+            color: #777777;
+            cursor: pointer;
+            padding: 0 4px;
+            line-height: 1;
+        }
+
+        .modal-body {
+            padding: 16px 20px 24px;
+            overflow-y: auto;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .modal-card {
+            background: #f9fafb;
+            border: 1px solid #edf0f2;
+            border-radius: 12px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .modal-card-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #ea580c;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .form-group label {
+            font-size: 11.5px;
+            color: #666666;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 9px 12px;
+            border-radius: 8px;
+            border: 1px solid #dcdfe4;
+            font-size: 13.5px;
+            outline: none;
+            background: #ffffff;
+            color: #222222;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: #ea580c;
+        }
+
+        .btn-primary {
+            background: #f25c05;
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            padding: 12px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+            transition: background 0.15s;
+        }
+
+        .btn-primary:active {
+            background: #d84e00;
+        }
+
+        .btn-secondary {
+            background: #f0f2f5;
+            color: #333333;
+            border: none;
+            border-radius: 8px;
+            padding: 9px;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .btn-secondary:active {
+            background: #e4e7ec;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11.5px;
+            font-weight: 600;
+            padding: 5px 10px;
+            border-radius: 6px;
+            width: fit-content;
+        }
+
+        .status-badge.connected {
+            background: #e6f7ec;
+            color: #0d8a3e;
+        }
+
+        .status-badge.permission_denied {
+            background: #fff4e5;
+            color: #d97706;
+        }
+
+        .status-badge.offline {
+            background: #f1f3f5;
+            color: #6c757d;
+        }
+
+        .del-item-btn {
+            background: none;
+            border: none;
+            color: #dc2626;
+            cursor: pointer;
+            font-size: 14px;
+            padding: 4px;
+        }
     </style>
 </head>
 
@@ -855,10 +1038,10 @@
                     <svg width="40" height="40" viewBox="0 0 24 24" style="flex-shrink: 0;">
                         <use href="#user-avatar-icon" />
                     </svg>
-                    <div class="user-text">
-                        <h1>Muhammad Lukma...</h1>
-                        <div class="account-no-wrap" onclick="copyAccountNo()" title="Salin nomor rekening">
-                            <span>No. Rekening: 9012 3567 0345</span>
+                    <div class="user-text" onclick="openSayaModal()" style="cursor: pointer;" title="Buka Pengaturan Profil (Menu Saya)">
+                        <h1 id="userDisplayName">Muhammad Lukma...</h1>
+                        <div class="account-no-wrap" onclick="event.stopPropagation(); copyAccountNo()" title="Salin nomor rekening">
+                            <span id="userAccountNoDisplay">No. Rekening: 9012 3567 0345</span>
                             
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#777777"
                                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -870,7 +1053,13 @@
                 </div>
 
                 <div class="header-actions">
-                    
+                    <div class="header-btn" id="rtdbBadge" onclick="openSayaModal()" title="Status Firebase RTDB" style="position: relative;">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#222222" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path>
+                        </svg>
+                        <span id="rtdbDot" style="position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; border-radius: 50%; background: #999999;"></span>
+                    </div>
+
                     <div class="header-btn" title="Promo & Hadiah">
                         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#222222" stroke-width="1.8"
                             stroke-linecap="round" stroke-linejoin="round">
@@ -1116,62 +1305,15 @@
                     <span style="color: #999;">&#10095;</span>
                 </div>
 
-                <div class="tx-item" onclick="viewProof()" title="Lihat Bukti Transaksi">
-                    <div class="tx-left">
-                        <div class="tx-icon-circle">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="#FFFFFF">
-                                <circle cx="12" cy="12" r="7" fill="none" stroke="#FFFFFF" stroke-width="2" />
-                                <line x1="9" y1="12" x2="15" y2="12" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" />
-                            </svg>
-                        </div>
-                        <div>
-                            <div class="tx-title">SeaBank Pinjam</div>
-                            <div class="tx-desc">Pembayaran Pinjaman</div>
-                            <div class="tx-date">28 Nov 2026, 10:07</div>
-                        </div>
-                    </div>
-                    <div class="tx-amount">-Rp 200.000</div>
-                </div>
+                <div id="transactionList"></div>
 
-                <div class="tx-item" onclick="viewProof()" title="Lihat Bukti Transaksi">
-                    <div class="tx-left">
-                        <svg width="38" height="38" viewBox="0 0 24 24" style="flex-shrink: 0;">
-                            <use href="#user-avatar-icon" />
-                        </svg>
-                        <div>
-                            <div class="tx-title">Muhammad Wildan Al...</div>
-                            <div class="tx-desc">Transfer</div>
-                            <div class="tx-date">28 Nov 2026, 10:07</div>
-                        </div>
-                    </div>
-                    <div class="tx-amount positive">+Rp 200.000</div>
-                </div>
-
-                <div class="tx-item" onclick="viewProof()" title="Lihat Bukti Transaksi">
-                    <div class="tx-left">
-                        <div class="tx-icon-circle">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="#FFFFFF">
-                                <circle cx="12" cy="12" r="7" fill="none" stroke="#FFFFFF" stroke-width="2" />
-                                <line x1="9" y1="12" x2="15" y2="12" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" />
-                            </svg>
-                        </div>
-                        <div>
-                            <div class="tx-title">SeaBank Pinjam</div>
-                            <div class="tx-desc">Pembayaran Pinjaman</div>
-                            <div class="tx-date">21 Nov 2026, 04:16</div>
-                        </div>
-                    </div>
-                    <div class="tx-amount">-Rp 99.019</div>
-                </div>
-
-                <div class="section-footer-link">
-                    <span>Transaksi lainnya</span>
+                <div class="section-footer-link" onclick="openSayaModal()">
+                    <span>Kelola transaksi</span>
                     <span>&#10095;</span>
                 </div>
             </div>
 
             <div class="promo-banner">
-                
                 <div class="banner-left">
                     <div class="banner-badge-yellow">BUNGA TABUNGAN 3,5% P.A.</div>
                     <div class="banner-title-white">CAIR<br>SETIAP<br>HARI</div>
@@ -1190,51 +1332,10 @@
                     <span style="color: #999;">&#10095;</span>
                 </div>
 
-                <div class="transfer-item" onclick="goToTransfer('Muhammad Wildan Al Musthofa', '901181563942')">
-                    <svg width="38" height="38" viewBox="0 0 24 24" style="flex-shrink: 0;">
-                        <use href="#user-avatar-icon" />
-                    </svg>
-                    <div>
-                        <div class="transfer-detail-title">Muhammad Wildan Al Musthofa</div>
-                        <div class="transfer-detail-sub">
-                            
-                            <svg width="14" height="15" viewBox="0 0 74 81">
-                                <use href="#seabank-icon" />
-                            </svg>
-                            <span>SeaBank: 901181563942</span>
-                        </div>
-                    </div>
-                </div>
+                <div id="recentTransfersList"></div>
 
-                <div class="transfer-item" onclick="goToTransfer('Moh Muzakki', '008601160900500')">
-                    <svg width="38" height="38" viewBox="0 0 24 24" style="flex-shrink: 0;">
-                        <use href="#user-avatar-icon" />
-                    </svg>
-                    <div>
-                        <div class="transfer-detail-title">Moh Muzakki</div>
-                        <div class="transfer-detail-sub">
-                            <span>BRI: 008601160900500</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="transfer-item" onclick="goToTransfer('Shopeepay Ahmxx', '085746307306')">
-                    <div class="shopee-icon-box">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="#FFFFFF">
-                            <path
-                                d="M19 7h-3V6a4 4 0 0 0-8 0v1H5a1 1 0 0 0-1 1v11a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V8a1 1 0 0 0-1-1zm-9-1a2 2 0 0 1 4 0v1h-4V6zm7 8.5c0 1.5-1.2 2.5-3 2.5-1.5 0-2.5-.8-2.8-1.8l1.4-.6c.2.5.7.9 1.4.9.8 0 1.3-.4 1.3-1s-.5-.9-1.5-1.2c-1.8-.5-2.8-1.2-2.8-2.6 0-1.4 1.2-2.4 2.8-2.4 1.4 0 2.3.7 2.6 1.6l-1.3.6c-.2-.4-.6-.7-1.3-.7-.7 0-1.2.4-1.2.9s.4.8 1.4 1.1c1.9.5 2.9 1.2 2.9 2.7z" />
-                        </svg>
-                    </div>
-                    <div>
-                        <div class="transfer-detail-title">Shopeepay Ahmxx Tsaxxx Novx...</div>
-                        <div class="transfer-detail-sub">
-                            <span>ShopeePay: 085746307306</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="section-footer-link">
-                    <span>Transaksi lainnya</span>
+                <div class="section-footer-link" onclick="openSayaModal()">
+                    <span>Kelola transfer terakhir</span>
                     <span>&#10095;</span>
                 </div>
             </div>
@@ -1242,7 +1343,6 @@
         </div>
 
         <nav class="bottom-nav">
-            
             <a href="#beranda" class="nav-item active">
                 <svg viewBox="0 0 24 24" fill="#f25c05">
                     <path
@@ -1264,17 +1364,13 @@
                 <div class="qris-circle">
                     <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"
                         stroke-linejoin="round">
-                        
                         <path d="M3 7V5a2 2 0 0 1 2-2h2" />
                         <path d="M17 3h2a2 2 0 0 1 2 2v2" />
                         <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
                         <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
-                        
                         <rect x="6.5" y="6.5" width="3.8" height="3.8" rx="0.6" />
                         <rect x="13.7" y="6.5" width="3.8" height="3.8" rx="0.6" />
-                        
                         <line x1="5.5" y1="12.2" x2="18.5" y2="12.2" />
-                        
                         <rect x="6.5" y="14.2" width="3.8" height="3.8" rx="0.6" />
                         <path d="M13.8 18v-2.2a1.1 1.1 0 0 1 2.2 0v1.1a1.1 1.1 0 0 0 2.2 0V14.5" />
                     </svg>
@@ -1285,17 +1381,15 @@
             <a href="#deposito" class="nav-item">
                 <svg viewBox="0 0 24 24" fill="none" stroke="#666666" stroke-width="1.8" stroke-linecap="round"
                     stroke-linejoin="round">
-                    
                     <path d="M9 5.5c-.8-1-.5-2.5.8-2.5h4.4c1.3 0 1.6 1.5.8 2.5L13.8 7h-3.6L9 5.5z" />
                     <path d="M10.2 7C6.8 8.2 5 11.2 5 14.8 5 18.8 7.8 21 12 21s7-2.2 7-6.2c0-3.6-1.8-6.6-5.2-7.8" />
-                    
                     <text x="12" y="16.5" text-anchor="middle" fill="#666666" stroke="none" font-size="7.5"
                         font-weight="700" font-family="sans-serif">Rp</text>
                 </svg>
                 <span>Deposito</span>
             </a>
 
-            <a href="#saya" class="nav-item">
+            <a href="javascript:void(0)" class="nav-item" onclick="openSayaModal()">
                 <svg viewBox="0 0 24 24" fill="none" stroke="#666666" stroke-width="1.9" stroke-linecap="round"
                     stroke-linejoin="round">
                     <circle cx="12" cy="8" r="3.8" />
@@ -1307,7 +1401,105 @@
 
         <div class="toast" id="toastMsg">Nomor rekening berhasil disalin</div>
 
+        <div class="modal-overlay" id="sayaModalOverlay" onclick="closeSayaModal(event)">
+            <div class="modal-sheet" onclick="event.stopPropagation()">
+                <div class="modal-header">
+                    <h3>Pengaturan Akun & Data (Saya)</h3>
+                    <button class="modal-close-btn" onclick="closeSayaModal()">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="modal-card">
+                        <div class="modal-card-title">Status Firebase RTDB</div>
+                        <div id="rtdbStatusBadge" class="status-badge offline">
+                            <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:currentColor;"></span>
+                            <span id="rtdbStatusText">Memeriksa koneksi...</span>
+                        </div>
+                        <div id="rtdbRuleNotice" style="font-size: 11.5px; color: #b45309; line-height: 1.4; display: none;">
+                            Perhatian: Rules RTDB masih <code>.read: false, .write: false</code>. Ubah di Firebase Console menjadi <code>{ "rules": { ".read": true, ".write": true } }</code> agar tersinkronisasi online.
+                        </div>
+                    </div>
+
+                    <div class="modal-card">
+                        <div class="modal-card-title">Profil Pengguna</div>
+                        <div class="form-group">
+                            <label>Nama Lengkap</label>
+                            <input type="text" id="inputUserFullName" placeholder="Nama Lengkap">
+                        </div>
+                        <div class="form-group">
+                            <label>Nama Tampilan Header</label>
+                            <input type="text" id="inputUserShortName" placeholder="Nama di header">
+                        </div>
+                        <div class="form-group">
+                            <label>Nomor Rekening SeaBank</label>
+                            <input type="text" id="inputUserAccountNo" placeholder="Contoh: 9012 3567 0345">
+                        </div>
+                    </div>
+
+                    <div class="modal-card">
+                        <div class="modal-card-title">Saldo Rekening</div>
+                        <div class="form-group">
+                            <label>Saldo Tabungan (Rp)</label>
+                            <input type="number" id="inputTabungan" placeholder="250000">
+                        </div>
+                        <div class="form-group">
+                            <label>Saldo Deposito (Rp)</label>
+                            <input type="number" id="inputDeposito" placeholder="1000000">
+                        </div>
+                    </div>
+
+                    <button class="btn-primary" onclick="saveSayaSettings()">Simpan Perubahan</button>
+
+                    <div class="modal-card">
+                        <div class="modal-card-title">Kelola Transfer Terakhir</div>
+                        <div class="form-group">
+                            <label>Nama Penerima</label>
+                            <input type="text" id="inputNewRecName" placeholder="Nama Penerima">
+                        </div>
+                        <div class="form-group">
+                            <label>Bank</label>
+                            <input type="text" id="inputNewRecBank" placeholder="SeaBank / BRI / BCA / dll">
+                        </div>
+                        <div class="form-group">
+                            <label>Nomor Rekening</label>
+                            <input type="text" id="inputNewRecAcc" placeholder="Nomor Rekening / No. HP">
+                        </div>
+                        <button class="btn-secondary" onclick="addNewRecentTransfer()">+ Tambah Transfer Terakhir</button>
+                    </div>
+
+                    <div class="modal-card">
+                        <div class="modal-card-title">Kelola Riwayat Transaksi</div>
+                        <div class="form-group">
+                            <label>Judul Transaksi</label>
+                            <input type="text" id="inputNewTxTitle" placeholder="Contoh: Warkop Sae / SeaBank Pinjam">
+                        </div>
+                        <div class="form-group">
+                            <label>Keterangan</label>
+                            <input type="text" id="inputNewTxDesc" placeholder="Contoh: Pembayaran QRIS / Transfer">
+                        </div>
+                        <div class="form-group">
+                            <label>Nominal (Rp)</label>
+                            <input type="number" id="inputNewTxAmount" placeholder="10000">
+                        </div>
+                        <div class="form-group">
+                            <label>Tipe Transaksi</label>
+                            <select id="inputNewTxType">
+                                <option value="out">Pengeluaran (-)</option>
+                                <option value="in">Pemasukan (+)</option>
+                            </select>
+                        </div>
+                        <button class="btn-secondary" onclick="addNewTransactionFromModal()">+ Tambah Riwayat Transaksi</button>
+                    </div>
+
+                    <button class="btn-secondary" style="color: #dc2626; border: 1px solid #fee2e2;" onclick="resetAllData()">Reset ke Data Default</button>
+                </div>
+            </div>
+        </div>
+
     </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <script src="db.js"></script>
 
     <script>
         let isBalanceVisible = false;
@@ -1317,9 +1509,121 @@
         const eyeIconEl = document.getElementById("eyeIcon");
         const toastEl = document.getElementById("toastMsg");
 
-        const REAL_TOTAL = "1.250.000";
-        const REAL_TABUNGAN = "250.000";
-        const REAL_DEPOSITO = "1.000.000";
+        let REAL_TOTAL = "1.250.000";
+        let REAL_TABUNGAN = "250.000";
+        let REAL_DEPOSITO = "1.000.000";
+
+        function refreshDataUI() {
+            const user = SeaBankDB.getUser();
+            const total = (typeof user.totalSaldo === "number") ? user.totalSaldo : ((user.tabungan || 0) + (user.deposito || 0));
+            REAL_TOTAL = total.toLocaleString("id-ID");
+            REAL_TABUNGAN = (user.tabungan || 0).toLocaleString("id-ID");
+            REAL_DEPOSITO = (user.deposito || 0).toLocaleString("id-ID");
+
+            const displayNameEl = document.getElementById("userDisplayName");
+            if (displayNameEl) {
+                displayNameEl.textContent = user.shortName || user.name || "Pengguna";
+            }
+            const accDisplayEl = document.getElementById("userAccountNoDisplay");
+            if (accDisplayEl) {
+                accDisplayEl.textContent = "No. Rekening: " + (user.accountNo || "9012 3567 0345");
+            }
+
+            if (isBalanceVisible) {
+                totalSaldoEl.textContent = REAL_TOTAL;
+                tabunganEl.textContent = "Rp " + REAL_TABUNGAN;
+                depositoEl.textContent = "Rp " + REAL_DEPOSITO;
+            } else {
+                totalSaldoEl.textContent = "******";
+                tabunganEl.textContent = "Rp ****";
+                depositoEl.textContent = "Rp ****";
+            }
+
+            renderTransactions();
+            renderRecentTransfers();
+        }
+
+        function renderTransactions() {
+            const txList = SeaBankDB.getTransactions();
+            const container = document.getElementById("transactionList");
+            if (!container) return;
+            if (txList.length === 0) {
+                container.innerHTML = '<div style="padding: 16px; text-align: center; color: #888; font-size: 13px;">Belum ada riwayat transaksi</div>';
+                return;
+            }
+            container.innerHTML = txList.map(function (tx) {
+                const isPos = tx.type === "in";
+                const sign = isPos ? "+Rp " : "-Rp ";
+                const amountFormatted = sign + (tx.amount || 0).toLocaleString("id-ID");
+                const posClass = isPos ? " positive" : "";
+                const iconHtml = tx.category === "pinjaman" ? `
+                    <div class="tx-icon-circle">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="#FFFFFF">
+                            <circle cx="12" cy="12" r="7" fill="none" stroke="#FFFFFF" stroke-width="2" />
+                            <line x1="9" y1="12" x2="15" y2="12" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" />
+                        </svg>
+                    </div>` : `
+                    <svg width="38" height="38" viewBox="0 0 24 24" style="flex-shrink: 0;">
+                        <use href="#user-avatar-icon" />
+                    </svg>`;
+                return `
+                    <div class="tx-item" onclick="viewProof('${encodeURIComponent(tx.id || tx.txId || '')}')" title="Lihat Bukti Transaksi">
+                        <div class="tx-left">
+                            ${iconHtml}
+                            <div>
+                                <div class="tx-title">${tx.title || tx.recipientName || 'Transaksi'}</div>
+                                <div class="tx-desc">${tx.desc || 'Transfer'}</div>
+                                <div class="tx-date">${tx.date || ''}</div>
+                            </div>
+                        </div>
+                        <div class="tx-amount${posClass}">${amountFormatted}</div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function renderRecentTransfers() {
+            const recList = SeaBankDB.getRecentTransfers();
+            const container = document.getElementById("recentTransfersList");
+            if (!container) return;
+            if (recList.length === 0) {
+                container.innerHTML = '<div style="padding: 16px; text-align: center; color: #888; font-size: 13px;">Belum ada transfer terakhir</div>';
+                return;
+            }
+            container.innerHTML = recList.map(function (item) {
+                let iconHtml = `
+                    <svg width="38" height="38" viewBox="0 0 24 24" style="flex-shrink: 0;">
+                        <use href="#user-avatar-icon" />
+                    </svg>`;
+                if (item.iconType === "shopee") {
+                    iconHtml = `
+                        <div class="shopee-icon-box">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="#FFFFFF">
+                                <path d="M19 7h-3V6a4 4 0 0 0-8 0v1H5a1 1 0 0 0-1 1v11a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V8a1 1 0 0 0-1-1zm-9-1a2 2 0 0 1 4 0v1h-4V6zm7 8.5c0 1.5-1.2 2.5-3 2.5-1.5 0-2.5-.8-2.8-1.8l1.4-.6c.2.5.7.9 1.4.9.8 0 1.3-.4 1.3-1s-.5-.9-1.5-1.2c-1.8-.5-2.8-1.2-2.8-2.6 0-1.4 1.2-2.4 2.8-2.4 1.4 0 2.3.7 2.6 1.6l-1.3.6c-.2-.4-.6-.7-1.3-.7-.7 0-1.2.4-1.2.9s.4.8 1.4 1.1c1.9.5 2.9 1.2 2.9 2.7z" />
+                            </svg>
+                        </div>`;
+                }
+                let subDetail = `<span>${item.bank || 'Bank'}: ${item.accountNo || ''}</span>`;
+                if (item.iconType === "seabank" || (item.bank && item.bank.toLowerCase() === "seabank")) {
+                    subDetail = `
+                        <svg width="14" height="15" viewBox="0 0 74 81">
+                            <use href="#seabank-icon" />
+                        </svg>
+                        <span>SeaBank: ${item.accountNo || ''}</span>`;
+                }
+                return `
+                    <div class="transfer-item" onclick="goToTransfer('${encodeURIComponent(item.name || '')}', '${encodeURIComponent(item.accountNo || '')}')">
+                        ${iconHtml}
+                        <div>
+                            <div class="transfer-detail-title">${item.name || ''}</div>
+                            <div class="transfer-detail-sub">
+                                ${subDetail}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
 
         function toggleBalanceVisibility() {
             isBalanceVisible = !isBalanceVisible;
@@ -1347,7 +1651,8 @@
         }
 
         function copyAccountNo() {
-            const accNo = "901235670345";
+            const user = SeaBankDB.getUser();
+            const accNo = user.cleanAccountNo || (user.accountNo || "").replace(/\s+/g, "");
             if (navigator.clipboard) {
                 navigator.clipboard.writeText(accNo).catch(() => { });
             }
@@ -1364,14 +1669,18 @@
 
         function goToTransfer(recipientName, accountNo) {
             if (recipientName) {
-                window.location.href = "input.html?name=" + encodeURIComponent(recipientName) + "&acc=" + encodeURIComponent(accountNo || "");
+                window.location.href = "input.html?name=" + encodeURIComponent(decodeURIComponent(recipientName)) + "&acc=" + encodeURIComponent(decodeURIComponent(accountNo || ""));
             } else {
                 window.location.href = "input.html";
             }
         }
 
-        function viewProof() {
-            window.location.href = "bukti.html";
+        function viewProof(txId) {
+            if (txId) {
+                window.location.href = "bukti.html?txid=" + encodeURIComponent(decodeURIComponent(txId));
+            } else {
+                window.location.href = "bukti.html";
+            }
         }
 
         function scrollToTransactions() {
@@ -1380,6 +1689,153 @@
                 el.scrollIntoView({ behavior: "smooth" });
             }
         }
+
+        function openSayaModal() {
+            const user = SeaBankDB.getUser();
+            document.getElementById("inputUserFullName").value = user.name || "";
+            document.getElementById("inputUserShortName").value = user.shortName || "";
+            document.getElementById("inputUserAccountNo").value = user.accountNo || "";
+            document.getElementById("inputTabungan").value = user.tabungan !== undefined ? user.tabungan : 250000;
+            document.getElementById("inputDeposito").value = user.deposito !== undefined ? user.deposito : 1000000;
+            updateRTDBBadge(SeaBankDB.getSyncStatus());
+            document.getElementById("sayaModalOverlay").classList.add("active");
+        }
+
+        function closeSayaModal(e) {
+            if (!e || e.target.id === "sayaModalOverlay" || !e.target.closest(".modal-sheet")) {
+                document.getElementById("sayaModalOverlay").classList.remove("active");
+            }
+        }
+
+        function saveSayaSettings() {
+            const fullName = document.getElementById("inputUserFullName").value.trim();
+            const shortName = document.getElementById("inputUserShortName").value.trim();
+            const accountNo = document.getElementById("inputUserAccountNo").value.trim();
+            const tabungan = parseInt(document.getElementById("inputTabungan").value, 10) || 0;
+            const deposito = parseInt(document.getElementById("inputDeposito").value, 10) || 0;
+
+            SeaBankDB.saveUser({
+                name: fullName || "Muhammad Lukman Hakim",
+                shortName: shortName || (fullName.length > 15 ? fullName.substring(0, 15) + "..." : fullName),
+                accountNo: accountNo || "9012 3567 0345",
+                cleanAccountNo: (accountNo || "9012 3567 0345").replace(/\s+/g, ""),
+                tabungan: tabungan,
+                deposito: deposito,
+                totalSaldo: tabungan + deposito
+            });
+
+            closeSayaModal();
+            showToast("Pengaturan profil berhasil disimpan");
+        }
+
+        function addNewRecentTransfer() {
+            const name = document.getElementById("inputNewRecName").value.trim();
+            const bank = document.getElementById("inputNewRecBank").value.trim() || "SeaBank";
+            const acc = document.getElementById("inputNewRecAcc").value.trim();
+
+            if (!name || !acc) {
+                alert("Harap isi nama dan nomor rekening.");
+                return;
+            }
+
+            const iconType = bank.toLowerCase().includes("sea") ? "seabank" : (bank.toLowerCase().includes("shopee") ? "shopee" : "user");
+            SeaBankDB.addRecentTransfer({
+                name: name,
+                bank: bank,
+                accountNo: acc,
+                iconType: iconType
+            });
+
+            document.getElementById("inputNewRecName").value = "";
+            document.getElementById("inputNewRecBank").value = "";
+            document.getElementById("inputNewRecAcc").value = "";
+            showToast("Kontak transfer berhasil ditambahkan");
+        }
+
+        function addNewTransactionFromModal() {
+            const title = document.getElementById("inputNewTxTitle").value.trim();
+            const desc = document.getElementById("inputNewTxDesc").value.trim() || "Transfer";
+            const amount = parseInt(document.getElementById("inputNewTxAmount").value, 10) || 0;
+            const type = document.getElementById("inputNewTxType").value;
+
+            if (!title || amount <= 0) {
+                alert("Harap isi judul transaksi dan nominal yang valid.");
+                return;
+            }
+
+            const now = new Date();
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+            const dateStr = now.getDate() + ' ' + months[now.getMonth()] + ' ' + now.getFullYear() + ', ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+            const txIdStr = `${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}435010651057${Math.floor(Math.random()*10000)}`;
+
+            SeaBankDB.addTransaction({
+                title: title,
+                desc: desc,
+                amount: amount,
+                type: type,
+                category: title.toLowerCase().includes("pinjam") ? "pinjaman" : (title.toLowerCase().includes("qris") ? "qris" : "transfer"),
+                date: dateStr,
+                timestamp: now.getTime(),
+                txId: txIdStr,
+                recipientName: title
+            });
+
+            document.getElementById("inputNewTxTitle").value = "";
+            document.getElementById("inputNewTxDesc").value = "";
+            document.getElementById("inputNewTxAmount").value = "";
+            showToast("Riwayat transaksi berhasil ditambahkan");
+        }
+
+        function resetAllData() {
+            if (confirm("Reset semua data SeaBank ke pengaturan awal?")) {
+                SeaBankDB.resetDefaultData();
+                closeSayaModal();
+                showToast("Data SeaBank direset ke bawaan");
+            }
+        }
+
+        function updateRTDBBadge(status) {
+            const dot = document.getElementById("rtdbDot");
+            const badge = document.getElementById("rtdbStatusBadge");
+            const text = document.getElementById("rtdbStatusText");
+            const ruleNotice = document.getElementById("rtdbRuleNotice");
+
+            if (status === "connected") {
+                if (dot) dot.style.background = "#10b981";
+                if (badge) {
+                    badge.className = "status-badge connected";
+                    if (text) text.textContent = "Cloud RTDB Aktif & Terhubung";
+                }
+                if (ruleNotice) ruleNotice.style.display = "none";
+            } else if (status === "permission_denied") {
+                if (dot) dot.style.background = "#f59e0b";
+                if (badge) {
+                    badge.className = "status-badge permission_denied";
+                    if (text) text.textContent = "Izin RTDB Ditolak (Rules False)";
+                }
+                if (ruleNotice) ruleNotice.style.display = "block";
+            } else {
+                if (dot) dot.style.background = "#9ca3af";
+                if (badge) {
+                    badge.className = "status-badge offline";
+                    if (text) text.textContent = "Mode Penyimpanan Lokal (Offline)";
+                }
+                if (ruleNotice) ruleNotice.style.display = "none";
+            }
+        }
+
+        SeaBankDB.onDataChange(function () {
+            refreshDataUI();
+        });
+
+        SeaBankDB.onSyncStatus(function (status) {
+            updateRTDBBadge(status);
+        });
+
+        window.addEventListener("DOMContentLoaded", function () {
+            refreshDataUI();
+            updateRTDBBadge(SeaBankDB.getSyncStatus());
+        });
 
         let deferredPWAPrompt = null;
         const pwaBanner = document.getElementById("pwaInstallBanner");

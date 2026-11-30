@@ -338,7 +338,7 @@
                         <span class="amount-value" id="amountDisplay">0</span>
                     </div>
 
-                    <div class="balance-info">Saldo Tersedia: Rp 0</div>
+                    <div class="balance-info" id="userAvailableBalance">Saldo Tersedia: Rp 250.000</div>
                     <a href="javascript:void(0)" class="change-limit">Ubah limit</a>
 
                     <div class="divider"></div>
@@ -488,6 +488,38 @@
                 }
             } catch (e) { }
 
+            const recipientName = (document.querySelector(".recipient-text h2") ? document.querySelector(".recipient-text h2").textContent : "WARKOP SAE GEDANGAN").trim();
+            const recipientSub = (document.querySelector(".recipient-text p") ? document.querySelector(".recipient-text p").textContent : "SIDOARJO").trim();
+            const acquirerName = (document.querySelector(".acquirer-name") ? document.querySelector(".acquirer-name").textContent : "BANK BRI").trim();
+            const acquirerAcc = (document.querySelector(".acquirer-number") ? document.querySelector(".acquirer-number").textContent : "9360-0451-0000-3052-721").trim();
+
+            const parsedAmount = parseInt(amountToSubmit, 10);
+            try {
+                SeaBankDB.addTransaction({
+                    title: recipientName,
+                    desc: "Pembayaran QRIS",
+                    amount: parsedAmount,
+                    type: "out",
+                    category: "qris",
+                    date: lockedTime,
+                    timestamp: now.getTime(),
+                    txId: lockedTxId,
+                    recipientName: recipientName,
+                    recipientCity: recipientSub,
+                    recipientAccount: acquirerAcc,
+                    acquirer: acquirerName,
+                    terminalId: "A01",
+                    refNo: "00F8001VT1J7"
+                });
+
+                SeaBankDB.addRecentTransfer({
+                    name: recipientName,
+                    bank: acquirerName.replace("BANK ", ""),
+                    accountNo: acquirerAcc,
+                    iconType: acquirerName.toLowerCase().includes("sea") ? "seabank" : "user"
+                });
+            } catch (e) { }
+
             window.location.href = "bukti.html?amount=" + encodeURIComponent(amountToSubmit) + "&time=" + encodeURIComponent(lockedTime) + "&txid=" + encodeURIComponent(lockedTxId);
         }
 
@@ -526,6 +558,14 @@
                 if (accEl) accEl.textContent = urlParams.get("acc");
             }
 
+            try {
+                const user = SeaBankDB.getUser();
+                const balEl = document.getElementById("userAvailableBalance");
+                if (balEl && typeof user.tabungan === "number") {
+                    balEl.textContent = "Saldo Tersedia: Rp " + user.tabungan.toLocaleString("id-ID");
+                }
+            } catch (e) { }
+
             updateDisplay();
         });
 
@@ -537,6 +577,9 @@
             });
         }
     </script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <script src="db.js"></script>
 </body>
 
 </html>
