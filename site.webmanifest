@@ -2,7 +2,7 @@
   "name": "SeaBank",
   "short_name": "SeaBank",
   "description": "SeaBank - Perbankan Digital",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",

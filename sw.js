@@ -1,9 +1,6 @@
-const CACHE_NAME = 'seabank-pwa-v11';
+const CACHE_NAME = 'seabank-pwa-v12';
 const PRECACHE_URLS = [
   './',
-  './index.html',
-  './transfer.html',
-  './receipt.html',
   './manifest.json',
   './site.webmanifest',
   './assets/css/common.css',
@@ -22,10 +19,33 @@ const PRECACHE_URLS = [
   './assets/images/user-avatar.svg'
 ];
 
+function cleanResponse(response) {
+  if (!response || !response.redirected) {
+    return Promise.resolve(response);
+  }
+  const cloned = response.clone();
+  return cloned.blob().then(function (body) {
+    return new Response(body, {
+      status: cloned.status,
+      statusText: cloned.statusText,
+      headers: cloned.headers
+    });
+  });
+}
+
 self.addEventListener('install', function (event) {
   event.waitUntil(
     caches.open(CACHE_NAME).then(function (cache) {
-      return cache.addAll(PRECACHE_URLS);
+      return Promise.all(
+        PRECACHE_URLS.map(function (url) {
+          return fetch(url).then(function (res) {
+            if (!res || !res.ok) return;
+            return cleanResponse(res).then(function (cleaned) {
+              return cache.put(url, cleaned);
+            });
+          }).catch(function () {});
+        })
+      );
     }).then(function () {
       return self.skipWaiting();
     })
@@ -53,20 +73,42 @@ self.addEventListener('fetch', function (event) {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
+  if (event.request.mode === 'navigate') {
+    event.respondWith(
+      fetch(event.request).then(function (networkResponse) {
+        if (networkResponse && networkResponse.ok && !networkResponse.redirected) {
+          const toCache = networkResponse.clone();
+          caches.open(CACHE_NAME).then(function (cache) {
+            cache.put(event.request, toCache);
+          });
+        }
+        return networkResponse;
+      }).catch(function () {
+        return caches.match(event.request, { ignoreSearch: true }).then(function (cached) {
+          return cached || caches.match('./');
+        }).then(function (res) {
+          return cleanResponse(res);
+        });
+      })
+    );
+    return;
+  }
+
   event.respondWith(
     caches.match(event.request).then(function (cached) {
-      return cached || fetch(event.request).then(function (response) {
-        if (!response || response.status !== 200 || response.type !== 'basic') {
-          return response;
+      const fetchPromise = fetch(event.request).then(function (networkResponse) {
+        if (networkResponse && networkResponse.ok && networkResponse.type === 'basic') {
+          cleanResponse(networkResponse.clone()).then(function (cleaned) {
+            caches.open(CACHE_NAME).then(function (cache) {
+              cache.put(event.request, cleaned);
+            });
+          });
         }
-        const toCache = response.clone();
-        caches.open(CACHE_NAME).then(function (cache) {
-          cache.put(event.request, toCache);
-        });
-        return response;
+        return networkResponse;
+      }).catch(function () {
+        return cached;
       });
-    }).catch(function () {
-      return caches.match('./index.html');
+      return cached || fetchPromise;
     })
   );
 });
