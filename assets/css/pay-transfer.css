@@ -1,0 +1,158 @@
+html,
+body {
+    height: 100%;
+    height: 100dvh;
+    overflow: hidden;
+}
+
+.pay-header {
+    flex-shrink: 0;
+    background: linear-gradient(135deg, #ee6202 0%, #e55800 100%);
+    padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    z-index: 20;
+}
+
+.pay-header-title {
+    font-size: 20px;
+    font-weight: 500;
+    color: #ffffff;
+    letter-spacing: 0.1px;
+}
+
+.pay-notif-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    cursor: pointer;
+}
+
+.pay-notif-btn:active {
+    background-color: rgba(255, 255, 255, 0.14);
+}
+
+.pay-notif-badge {
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    background-color: #ffffff;
+    color: #ea5f00;
+    font-size: 10.5px;
+    font-weight: 700;
+    min-width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.pay-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    background-color: #f7f8fa;
+    padding: 0 10px 22px;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+    scrollbar-width: none;
+}
+
+.pay-scroll::-webkit-scrollbar {
+    display: none;
+}
+
+.pay-list-card {
+    background-color: #ffffff;
+    min-height: 100%;
+    padding: 4px 16px;
+}
+
+.pay-contact-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid #f2f2f2;
+    cursor: pointer;
+}
+
+.pay-contact-item:last-child {
+    border-bottom: none;
+}
+
+.pay-contact-item:active {
+    background-color: #fafafa;
+}
+
+.pay-contact-left {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-width: 0;
+    flex: 1;
+}
+
+.pay-contact-info {
+    min-width: 0;
+    flex: 1;
+}
+
+.pay-contact-name {
+    font-size: 15.5px;
+    font-weight: 400;
+    color: #1f1f1f;
+    line-height: 1.3;
+    margin-bottom: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.pay-contact-sub {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 13px;
+    color: #82878e;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.pay-fav-btn {
+    background: none;
+    border: none;
+    padding: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.pay-fav-star {
+    width: 21px;
+    height: 21px;
+    fill: none;
+    stroke: #f3c429;
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+    transition: fill 0.15s ease, stroke 0.15s ease;
+}
+
+.pay-fav-btn.active .pay-fav-star {
+    fill: #f5b400;
+    stroke: #f5b400;
+}

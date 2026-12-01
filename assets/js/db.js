@@ -263,6 +263,20 @@ const SeaBankDB = (function () {
     saveData(data);
   }
 
+  function toggleRecentFavorite(id, index) {
+    const data = getLocalData();
+    const list = data.recentTransfers || [];
+    let target = list.find(function (r) { return r && id && r.id === id; });
+    if (!target && typeof index === "number" && list[index]) {
+      target = list[index];
+    }
+    if (!target) return false;
+    target.favorite = !target.favorite;
+    data.recentTransfers = list;
+    saveData(data);
+    return target.favorite;
+  }
+
   function getTransactions() {
     return clone(getLocalData().transactions || []);
   }
@@ -385,6 +399,7 @@ const SeaBankDB = (function () {
     saveRecentTransfers: saveRecentTransfers,
     addRecentTransfer: addRecentTransfer,
     deleteRecentTransfer: deleteRecentTransfer,
+    toggleRecentFavorite: toggleRecentFavorite,
     getTransactions: getTransactions,
     saveTransactions: saveTransactions,
     addTransaction: addTransaction,

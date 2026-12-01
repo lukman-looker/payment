@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Bayar/Transfer - SeaBank</title>
+    <meta name="theme-color" content="#ea5f00">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="SeaBank">
+    <link rel="icon" type="image/svg+xml" href="assets/images/logo.svg">
+    <link rel="icon" type="image/png" href="assets/images/icon-192.png">
+    <link rel="shortcut icon" type="image/png" href="assets/images/icon-192.png">
+    <link rel="apple-touch-icon" href="assets/images/icon-192.png">
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="assets/css/common.css">
+    <link rel="stylesheet" href="assets/css/pay-transfer.css">
+</head>
+<body>
+    <svg class="svg-defs-hidden">
+        <defs>
+            <g id="seabank-icon">
+                <path d="m37.0436 0c-20.4063 0-36.9508266 16.5445-36.9508266 36.9101 0 8.0894 2.6015966 15.569 7.0324366 21.6665 1.5447-.7317 3.17069-1.3821 4.91869-1.9106-4.30894-5.4064-6.86988-12.2763-6.86988-19.7152 0-17.5201 14.26808-31.78826 31.78828-31.78826 17.5201 0 31.7882 14.26816 31.7882 31.7882 0 11.2194-5.8536 21.138-14.7153 26.7883.8537 0 1.7073 0 2.6016-.0406 2.8862-.1626 5.6097-1.4634 7.9268-2.5203 5.8536-6.5447 9.4308-14.756 9.4308-24.2681 0-20.3656-16.5446-36.9101-36.9508-36.9101z" fill="#ea5f00"/>
+                <path d="m60.4574 73.66c-2.0731.691-4.1056 1.0975-6.0568 1.1382-8.2519.3252-14.1868-2.1545-19.8778-4.5934-5.0813-2.1545-9.8373-4.187-15.6909-3.8618-5.5284.4472-9.39013 3.5366-9.55272 3.6585-1.1382.8943-1.3008 2.561-.4065 3.6991.89429 1.1382 2.60162 1.3415 3.73982.4472.0406 0 2.8048-2.1951 6.6259-2.4796 4.4715-.2033 8.5771 1.4633 13.2519 3.4958 5.3251 2.2764 11.26 4.7967 19.1868 5.0406.9756.0407 1.9512 0 2.9674-.0406 2.4796-.0813 5.0406-.5691 7.6015-1.4228 1.3821-.4878 2.1138-1.9918 1.6667-3.3739-.5285-1.4634-2.0732-2.1951-3.4553-1.7073z" fill="#2673dd"/>
+                <path d="m68.9533 61.7451c-2.5203 1.7479-7.6015 4.7153-13.4144 4.9186-7.3983.3252-12.2357-1.8292-17.3982-4.0243-5.4065-2.3577-11.0162-4.7967-19.4307-4.4309-7.8048.2846-14.43073 4.7561-17.68273 7.3576-1.178844.935-1.382093 2.6829-.406495 3.8618.934945 1.1788 2.682895 1.3821 3.861745.4065 2.72355-2.1951 8.21128-5.9349 14.43068-6.1788 7.1951-.2845 11.9511 1.7886 16.9917 3.9837 4.9593 2.1544 10.0406 4.3902 17.3576 4.5121.813 0 1.626 0 2.4796-.0406 7.195-.2846 13.2925-3.8211 16.3413-5.8943 1.2601-.8536 1.5447-2.5609.691-3.821-.8536-1.2195-2.6016-1.5447-3.8211-.6504z" fill="#2673dd"/>
+                <path d="m39.116 59.9188.0813.0406c3.2113 1.3008 6.3007 2.561 9.9186 3.252 10.0405-4.5934 17.0323-14.7153 17.0323-26.4631.0407-16.0161-13.0486-29.06471-29.0647-29.06471s-29.146 13.04861-29.146 29.06471c0 7.317 2.7235 14.0242 7.195 19.1055.8943-.1626 1.7886-.2439 2.7236-.3252 9.2682-.5285 15.6502 2.0731 21.2599 4.3902zm2.0732-19.5933c-.4878-.4878-1.0976-.935-1.8293-1.2602-.7317-.3658-1.5447-.6504-2.3983-.9349-.8943-.2846-1.7073-.6098-2.439-.935-1.7073-.6504-3.1301-1.6259-4.3089-3.008-1.1789-1.3415-1.7073-3.0488-1.7073-5.1219.0406-1.3415.3252-2.5203.813-3.5366.5284-1.0162 1.2195-1.8699 2.1138-2.5203s1.8699-1.1788 2.9674-1.504c1.0976-.3252 2.2764-.4878 3.4959-.4878h.0813c1.8699.0406 3.5366.4065 4.9186 1.0569 1.3821.691 2.6829 1.504 3.9024 2.439l-2.8861 4.1463c-.813-.6098-1.7073-1.0976-2.6016-1.5041-.9349-.4065-2.0731-.6504-3.4146-.7317-1.0162-.0813-1.9512.122-2.7235.6098-.813.4471-1.2195 1.1382-1.2195 2.0325 0 .5284.1219 1.0162.4065 1.4227.2845.4065.691.7724 1.1788 1.0569.4878.3252 1.0163.5285 1.5447.7724.5285.2032 1.0976.4065 1.5854.6097 1.0569.3659 2.1137.813 3.1707 1.3415 1.0568.5284 1.9918 1.1788 2.8454 1.9105.8537.7317 1.5041 1.626 2.0325 2.6422.4878 1.0163.7317 2.1951.6911 3.5772-.0407 1.3415-.3252 2.561-.813 3.5772-.5285 1.0569-1.2602 1.9106-2.1545 2.6423-.9349.7317-1.9918 1.2601-3.2113 1.626-1.2195.3658-2.5609.5284-3.9837.4878-1.3414-.0407-2.5609-.2033-3.6585-.5691-1.0975-.3659-2.1138-.7724-3.0081-1.2602s-1.626-.9756-2.2764-1.504c-.6504-.4472-1.0975-.8537-1.3821-1.1789l2.9675-4.1869c.9756.9349 2.1138 1.7073 3.4552 2.317 1.3415.6504 2.7236.9756 4.1463.9756 1.2195.0407 2.2358-.2439 3.1301-.7723.8943-.5285 1.3007-1.3415 1.3414-2.3577 0-.7724-.2439-1.3821-.7723-1.8699z" fill="#ea5f00"/>
+            </g>
+        </defs>
+    </svg>
+
+    <div class="mobile-screen">
+        <header class="pay-header">
+            <h1 class="pay-header-title">Bayar/Transfer</h1>
+            <button type="button" class="pay-notif-btn" aria-label="Notifikasi">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                </svg>
+                <span class="pay-notif-badge">5</span>
+            </button>
+        </header>
+
+        <main class="pay-scroll">
+            <div class="pay-list-card" id="payTransferList"></div>
+        </main>
+
+        <nav class="bottom-nav">
+            <a href="index.html" class="nav-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#666666" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3.5 10.2L12 3.2l8.5 7v9.3a1.5 1.5 0 0 1-1.5 1.5h-4.5v-5.5a1 1 0 0 0-1-1h-3a1 1 0 0 0-1 1V21H5a1.5 1.5 0 0 1-1.5-1.5v-9.3z"/>
+                </svg>
+                <span>Beranda</span>
+            </a>
+
+            <div class="nav-item active">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#fc5e03" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 8H5l4-4"/>
+                    <path d="M5 16h14l-4 4"/>
+                </svg>
+                <span>Bayar/Transfer</span>
+            </div>
+
+            <div class="nav-item qris-item" id="btnNavQris" title="Scan QRIS">
+                <div class="qris-circle">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 7V5a2 2 0 0 1 2-2h2"/>
+                        <path d="M17 3h2a2 2 0 0 1 2 2v2"/>
+                        <path d="M21 17v2a2 2 0 0 1-2 2h-2"/>
+                        <path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+                        <rect x="6.5" y="6.5" width="3.8" height="3.8" rx="0.6"/>
+                        <rect x="13.7" y="6.5" width="3.8" height="3.8" rx="0.6"/>
+                        <line x1="5.5" y1="12.2" x2="18.5" y2="12.2"/>
+                        <rect x="6.5" y="14.2" width="3.8" height="3.8" rx="0.6"/>
+                        <path d="M13.8 18v-2.2a1.1 1.1 0 0 1 2.2 0v1.1a1.1 1.1 0 0 0 2.2 0V14.5"/>
+                    </svg>
+                </div>
+                <span>QRIS</span>
+            </div>
+
+            <a href="index.html" class="nav-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#666666" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 5.5c-.8-1-.5-2.5.8-2.5h4.4c1.3 0 1.6 1.5.8 2.5L13.8 7h-3.6L9 5.5z"/>
+                    <path d="M10.2 7C6.8 8.2 5 11.2 5 14.8 5 18.8 7.8 21 12 21s7-2.2 7-6.2c0-3.6-1.8-6.6-5.2-7.8"/>
+                    <text x="12" y="16.5" text-anchor="middle" fill="#666666" stroke="none" font-size="7.5" font-weight="700" font-family="sans-serif">Rp</text>
+                </svg>
+                <span>Deposito</span>
+            </a>
+
+            <div class="nav-item" id="btnNavSaya">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#666666" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="8" r="3.8"/>
+                    <path d="M5 19.5c0-3.2 3.1-5.5 7-5.5s7 2.3 7 5.5"/>
+                </svg>
+                <span>Saya</span>
+            </div>
+        </nav>
+
+        <div class="toast" id="toastMsg"></div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <script src="assets/js/db.js"></script>
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/pay-transfer.js"></script>
+</body>
+</html>

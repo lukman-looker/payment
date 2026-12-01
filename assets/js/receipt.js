@@ -4,7 +4,6 @@
 
     const USER_ICON_HTML = `<svg width="22" height="22" viewBox="0 0 24 24" class="flex-shrink-0"><use href="#user-avatar-icon"/></svg>`;
     const MERCHANT_ICON_HTML = `<div class="avatar-circle-sm"><svg width="13" height="13" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v4h5a1 1 0 0 1 1 1v11h-6v-4h-3v4H4zm3-13v2h2V8H7zm0 4v2h2v-2H7zm0 4v2h2v-2H7zm4-8v2h2V8h-2zm0 4v2h2v-2h-2zm5 0v2h2v-2h-2zm0 4v2h2v-2h-2z"/></svg></div>`;
-    const SHOPEE_ICON_HTML = `<div class="shopee-circle-sm"><svg width="13" height="13" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M19 7h-3V6a4 4 0 0 0-8 0v1H5a1 1 0 0 0-1 1v11a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V8a1 1 0 0 0-1-1zm-9-1a2 2 0 0 1 4 0v1h-4V6zm7 8.5c0 1.5-1.2 2.5-3 2.5-1.5 0-2.5-.8-2.8-1.8l1.4-.6c.2.5.7.9 1.4.9.8 0 1.3-.4 1.3-1s-.5-.9-1.5-1.2c-1.8-.5-2.8-1.2-2.8-2.6 0-1.4 1.2-2.4 2.8-2.4 1.4 0 2.3.7 2.6 1.6l-1.3.6c-.2-.4-.6-.7-1.3-.7-.7 0-1.2.4-1.2.9s.4.8 1.4 1.1c1.9.5 2.9 1.2 2.9 2.7z"/></svg></div>`;
     const SEABANK_MINI_HTML = `<svg width="14" height="15" viewBox="0 0 74 81" class="flex-shrink-0"><use href="#seabank-icon"/></svg>`;
 
     function setHidden(el, hidden) {
@@ -212,7 +211,7 @@
             setHidden(rowMethod, true);
             setHidden(rowProduct, true);
         } else if (rType === "shopeepay") {
-            if (recIconWrap) recIconWrap.innerHTML = SHOPEE_ICON_HTML;
+            if (recIconWrap) recIconWrap.innerHTML = SeaBankUtils.renderEntityIcon({ iconType: "shopeepay" }, "sm");
             if (recNameEl) recNameEl.textContent = "ShopeePay";
             setHidden(recChevron, true);
             if (recSubWrap) {
@@ -236,7 +235,7 @@
             setHidden(rowMethod, false);
             setHidden(rowProduct, !productVal);
         } else {
-            if (recIconWrap) recIconWrap.innerHTML = USER_ICON_HTML;
+            if (recIconWrap) recIconWrap.innerHTML = SeaBankUtils.renderEntityIcon(targetTx || { iconType: "user" }, "sm");
             if (recNameEl) recNameEl.textContent = recName;
             setHidden(recChevron, true);
             if (recSubWrap) {

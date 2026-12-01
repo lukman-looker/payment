@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Riwayat Transaksi - SeaBank</title>
+    <meta name="theme-color" content="#ffffff">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="SeaBank">
+    <link rel="icon" type="image/svg+xml" href="assets/images/logo.svg">
+    <link rel="icon" type="image/png" href="assets/images/icon-192.png">
+    <link rel="shortcut icon" type="image/png" href="assets/images/icon-192.png">
+    <link rel="apple-touch-icon" href="assets/images/icon-192.png">
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="assets/css/common.css">
+    <link rel="stylesheet" href="assets/css/history.css">
+</head>
+<body>
+    <div class="mobile-screen history-screen">
+        <header class="history-app-bar">
+            <div class="history-app-bar-left">
+                <button type="button" class="history-back-btn" id="btnBackHistory" aria-label="Kembali">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#444444" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M15 18l-6-6 6-6"/>
+                    </svg>
+                </button>
+                <h1 class="history-app-title">Riwayat Transaksi</h1>
+            </div>
+            <button type="button" class="history-statement-btn" id="btnStatement" aria-label="Unduh e-Statement">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#222222" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/>
+                    <line x1="8" y1="8" x2="12" y2="8"/>
+                    <line x1="8" y1="12" x2="14" y2="12"/>
+                    <line x1="8" y1="16" x2="11" y2="16"/>
+                    <path d="M16 14v5"/>
+                    <path d="M14 17l2 2 2-2"/>
+                </svg>
+            </button>
+        </header>
+
+        <div class="history-filter-bar">
+            <button type="button" class="history-filter-btn" id="btnFilterPeriod">
+                <span id="filterPeriodLabel">30 Hari Terakhir</span>
+                <svg class="filter-chevron" viewBox="0 0 24 24">
+                    <path d="M6 9l6 6 6-6"/>
+                </svg>
+            </button>
+            <div class="history-filter-divider"></div>
+            <button type="button" class="history-filter-btn" id="btnFilterType">
+                <span id="filterTypeLabel">Semua Transaksi</span>
+                <svg class="filter-chevron" viewBox="0 0 24 24">
+                    <path d="M6 9l6 6 6-6"/>
+                </svg>
+            </button>
+        </div>
+
+        <label class="history-checkbox-row" for="chkShowInterest">
+            <input type="checkbox" id="chkShowInterest" class="history-checkbox">
+            <span>Tampilkan bunga &amp; pajak</span>
+        </label>
+
+        <main class="history-scroll" id="historyGroupList"></main>
+
+        <div class="modal-overlay" id="filterModalOverlay">
+            <div class="modal-sheet filter-sheet">
+                <div class="modal-header">
+                    <h3 id="filterModalTitle">Pilih Filter</h3>
+                    <button type="button" class="modal-close-btn" id="btnCloseFilterModal">&times;</button>
+                </div>
+                <div class="filter-options-list" id="filterOptionsList"></div>
+            </div>
+        </div>
+
+        <div class="toast" id="toastMsg"></div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <script src="assets/js/db.js"></script>
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/history.js"></script>
+</body>
+</html>

@@ -60,50 +60,27 @@
             return;
         }
 
-        container.innerHTML = txList.map(function (tx) {
+        const visibleList = txList.slice(0, 3);
+
+        container.innerHTML = visibleList.map(function (tx) {
             const isPos = tx.type === "in";
-            const sign = isPos ? "+Rp " : "-Rp ";
-            const amountFormatted = sign + (tx.amount || 0).toLocaleString("id-ID");
             const posClass = isPos ? " positive" : "";
-            let iconHtml = `
-                <svg width="38" height="38" viewBox="0 0 24 24" class="flex-shrink-0">
-                    <use href="#user-avatar-icon" />
-                </svg>`;
-            if (tx.category === "pinjaman") {
-                iconHtml = `
-                    <div class="tx-icon-circle">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="#FFFFFF">
-                            <circle cx="12" cy="12" r="7" fill="none" stroke="#FFFFFF" stroke-width="2" />
-                            <line x1="9" y1="12" x2="15" y2="12" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" />
-                        </svg>
-                    </div>`;
-            } else if (tx.category === "qris" || (tx.method || "").toUpperCase() === "QRIS") {
-                iconHtml = `
-                    <div class="merchant-icon-box">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="#FFFFFF">
-                            <path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v4h5a1 1 0 0 1 1 1v11h-6v-4h-3v4H4zm3-13v2h2V8H7zm0 4v2h2v-2H7zm0 4v2h2v-2H7zm4-8v2h2V8h-2zm0 4v2h2v-2h-2zm5 0v2h2v-2h-2zm0 4v2h2v-2h-2z" />
-                        </svg>
-                    </div>`;
-            } else if (tx.category === "shopeepay" || (tx.title || "").toLowerCase().includes("shopee")) {
-                iconHtml = `
-                    <div class="shopee-icon-box">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="#FFFFFF">
-                            <path d="M19 7h-3V6a4 4 0 0 0-8 0v1H5a1 1 0 0 0-1 1v11a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V8a1 1 0 0 0-1-1zm-9-1a2 2 0 0 1 4 0v1h-4V6zm7 8.5c0 1.5-1.2 2.5-3 2.5-1.5 0-2.5-.8-2.8-1.8l1.4-.6c.2.5.7.9 1.4.9.8 0 1.3-.4 1.3-1s-.5-.9-1.5-1.2c-1.8-.5-2.8-1.2-2.8-2.6 0-1.4 1.2-2.4 2.8-2.4 1.4 0 2.3.7 2.6 1.6l-1.3.6c-.2-.4-.6-.7-1.3-.7-.7 0-1.2.4-1.2.9s.4.8 1.4 1.1c1.9.5 2.9 1.2 2.9 2.7z" />
-                        </svg>
-                    </div>`;
-            }
+            const iconHtml = SeaBankUtils.renderEntityIcon(tx, "md");
             const resolvedId = tx.txId || tx.id || "";
+            const safeTitle = SeaBankUtils.escapeHtml(tx.title || tx.recipientName || "Transaksi");
+            const safeDesc = SeaBankUtils.escapeHtml(tx.desc || "Transfer");
+            const safeDate = SeaBankUtils.escapeHtml(tx.date || "");
             return `
                 <div class="tx-item" data-tx-id="${encodeURIComponent(resolvedId)}" title="Lihat Rincian Transaksi">
                     <div class="tx-left">
                         ${iconHtml}
-                        <div>
-                            <div class="tx-title">${tx.title || tx.recipientName || 'Transaksi'}</div>
-                            <div class="tx-desc">${tx.desc || 'Transfer'}</div>
-                            <div class="tx-date">${tx.date || ''}</div>
+                        <div class="tx-text-wrap">
+                            <div class="tx-title">${safeTitle}</div>
+                            <div class="tx-desc">${safeDesc}</div>
+                            <div class="tx-date">${safeDate}</div>
                         </div>
                     </div>
-                    <div class="tx-amount${posClass}">${amountFormatted}</div>
+                    <div class="tx-amount${posClass}">${SeaBankUtils.renderAmountHtml(tx.amount, tx.type)}</div>
                 </div>
             `;
         }).join("");
@@ -129,39 +106,26 @@
             return;
         }
 
-        container.innerHTML = recList.map(function (item) {
-            let iconHtml = `
-                <svg width="38" height="38" viewBox="0 0 24 24" class="flex-shrink-0">
-                    <use href="#user-avatar-icon" />
-                </svg>`;
-            if (item.iconType === "shopee") {
-                iconHtml = `
-                    <div class="shopee-icon-box">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="#FFFFFF">
-                            <path d="M19 7h-3V6a4 4 0 0 0-8 0v1H5a1 1 0 0 0-1 1v11a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V8a1 1 0 0 0-1-1zm-9-1a2 2 0 0 1 4 0v1h-4V6zm7 8.5c0 1.5-1.2 2.5-3 2.5-1.5 0-2.5-.8-2.8-1.8l1.4-.6c.2.5.7.9 1.4.9.8 0 1.3-.4 1.3-1s-.5-.9-1.5-1.2c-1.8-.5-2.8-1.2-2.8-2.6 0-1.4 1.2-2.4 2.8-2.4 1.4 0 2.3.7 2.6 1.6l-1.3.6c-.2-.4-.6-.7-1.3-.7-.7 0-1.2.4-1.2.9s.4.8 1.4 1.1c1.9.5 2.9 1.2 2.9 2.7z" />
-                        </svg>
-                    </div>`;
-            } else if (item.iconType === "merchant") {
-                iconHtml = `
-                    <div class="merchant-icon-box">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="#FFFFFF">
-                            <path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v4h5a1 1 0 0 1 1 1v11h-6v-4h-3v4H4zm3-13v2h2V8H7zm0 4v2h2v-2H7zm0 4v2h2v-2H7zm4-8v2h2V8h-2zm0 4v2h2v-2h-2zm5 0v2h2v-2h-2zm0 4v2h2v-2h-2z" />
-                        </svg>
-                    </div>`;
-            }
-            let subDetail = `<span>${item.bank || 'Bank'}: ${item.accountNo || ''}</span>`;
+        const visibleList = recList.slice(0, 3);
+
+        container.innerHTML = visibleList.map(function (item, idx) {
+            const iconHtml = SeaBankUtils.renderEntityIcon(item, "md");
+            const safeName = SeaBankUtils.escapeHtml(item.name || "");
+            const safeBank = SeaBankUtils.escapeHtml(item.bank || "Bank");
+            const safeAcc = SeaBankUtils.escapeHtml(item.accountNo || "");
+            let subDetail = `<span>${safeBank}: ${safeAcc}</span>`;
             if (item.iconType === "seabank" || (item.bank && item.bank.toLowerCase() === "seabank")) {
                 subDetail = `
-                    <svg width="14" height="15" viewBox="0 0 74 81">
+                    <svg width="14" height="15" viewBox="0 0 74 81" class="flex-shrink-0">
                         <use href="#seabank-icon" />
                     </svg>
-                    <span>SeaBank: ${item.accountNo || ''}</span>`;
+                    <span>SeaBank: ${safeAcc}</span>`;
             }
             return `
-                <div class="transfer-item" data-rec-name="${encodeURIComponent(item.name || '')}" data-rec-acc="${encodeURIComponent(item.accountNo || '')}" data-rec-bank="${encodeURIComponent(item.bank || '')}" data-rec-city="${encodeURIComponent(item.city || '')}" data-rec-type="${encodeURIComponent(item.iconType || '')}">
+                <div class="transfer-item" data-rec-idx="${idx}">
                     ${iconHtml}
-                    <div>
-                        <div class="transfer-detail-title">${item.name || ''}</div>
+                    <div class="transfer-text-wrap">
+                        <div class="transfer-detail-title">${safeName}</div>
                         <div class="transfer-detail-sub">
                             ${subDetail}
                         </div>
@@ -170,19 +134,13 @@
             `;
         }).join("");
 
-        container.querySelectorAll(".transfer-item").forEach(function (item) {
-            item.addEventListener("click", function () {
-                const name = item.getAttribute("data-rec-name");
-                const acc = item.getAttribute("data-rec-acc");
-                const bank = item.getAttribute("data-rec-bank");
-                const city = item.getAttribute("data-rec-city");
-                const type = item.getAttribute("data-rec-type");
-                let url = "transfer.html?name=" + name;
-                if (acc) url += "&acc=" + acc;
-                if (bank) url += "&bank=" + bank;
-                if (city) url += "&city=" + city;
-                if (type) url += "&type=" + type;
-                window.location.href = url;
+        container.querySelectorAll(".transfer-item").forEach(function (row) {
+            row.addEventListener("click", function () {
+                const idx = parseInt(row.getAttribute("data-rec-idx"), 10);
+                const item = visibleList[idx];
+                if (item) {
+                    window.location.href = SeaBankUtils.buildTransferUrlFromRecent(item);
+                }
             });
         });
     }
@@ -206,13 +164,6 @@
         const user = SeaBankDB.getUser();
         const accNo = user.cleanAccountNo || (user.accountNo || "").replace(/\s+/g, "");
         SeaBankUtils.copyText(accNo, "Nomor rekening berhasil disalin");
-    }
-
-    function scrollToTransactions() {
-        const el = document.getElementById("historySection");
-        if (el) {
-            el.scrollIntoView({ behavior: "smooth" });
-        }
     }
 
     function openSayaModal() {
@@ -289,7 +240,13 @@
             return;
         }
 
-        const iconType = bank.toLowerCase().includes("sea") ? "seabank" : (bank.toLowerCase().includes("shopee") ? "shopee" : "user");
+        const lowerBank = bank.toLowerCase();
+        let iconType = "user";
+        if (lowerBank.includes("sea")) iconType = "seabank";
+        else if (lowerBank.includes("shopee")) iconType = "shopee";
+        else if (lowerBank.includes("gopay")) iconType = "gopay";
+        else if (lowerBank.includes("dana")) iconType = "dana";
+        else if (lowerBank.includes("va")) iconType = "va";
         SeaBankDB.addRecentTransfer({
             name: name,
             bank: bank,
@@ -472,7 +429,9 @@
 
         const btnScrollHistory = document.getElementById("btnScrollHistory");
         if (btnScrollHistory) {
-            btnScrollHistory.addEventListener("click", scrollToTransactions);
+            btnScrollHistory.addEventListener("click", function () {
+                window.location.href = "history.html";
+            });
         }
 
         const userProfileArea = document.getElementById("userProfileArea");
@@ -491,7 +450,7 @@
         const btnNavTransfer = document.getElementById("btnNavTransfer");
         if (btnNavTransfer) {
             btnNavTransfer.addEventListener("click", function () {
-                window.location.href = "transfer.html";
+                window.location.href = "pay-transfer.html";
             });
         }
 
@@ -505,7 +464,7 @@
         const btnFeatureTransfer = document.getElementById("btnFeatureTransfer");
         if (btnFeatureTransfer) {
             btnFeatureTransfer.addEventListener("click", function () {
-                window.location.href = "transfer.html";
+                window.location.href = "pay-transfer.html";
             });
         }
 
@@ -514,14 +473,36 @@
             btnNavSaya.addEventListener("click", openSayaModal);
         }
 
-        const btnManageTx = document.getElementById("btnManageTx");
-        if (btnManageTx) {
-            btnManageTx.addEventListener("click", openSayaModal);
+        const btnHistoryHeader = document.getElementById("btnHistoryHeader");
+        if (btnHistoryHeader) {
+            btnHistoryHeader.addEventListener("click", function () {
+                window.location.href = "history.html";
+            });
         }
 
-        const btnManageRecent = document.getElementById("btnManageRecent");
-        if (btnManageRecent) {
-            btnManageRecent.addEventListener("click", openSayaModal);
+        const btnMoreTransactions = document.getElementById("btnMoreTransactions");
+        if (btnMoreTransactions) {
+            btnMoreTransactions.addEventListener("click", function () {
+                window.location.href = "history.html";
+            });
+        }
+
+        const btnRecentHeader = document.getElementById("btnRecentHeader");
+        if (btnRecentHeader) {
+            btnRecentHeader.addEventListener("click", function () {
+                window.location.href = "pay-transfer.html";
+            });
+        }
+
+        const btnMoreRecentTransfers = document.getElementById("btnMoreRecentTransfers");
+        if (btnMoreRecentTransfers) {
+            btnMoreRecentTransfers.addEventListener("click", function () {
+                window.location.href = "pay-transfer.html";
+            });
+        }
+
+        if (SeaBankUtils.getQueryParams().get("open") === "saya") {
+            openSayaModal();
         }
 
         const btnCloseSayaModal = document.getElementById("btnCloseSayaModal");

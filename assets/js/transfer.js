@@ -17,7 +17,6 @@
 
     const USER_AVATAR_HTML = `<svg width="38" height="38" viewBox="0 0 24 24" class="flex-shrink-0"><use href="#user-avatar-icon"/></svg>`;
     const MERCHANT_AVATAR_HTML = `<div class="icon-circle"><svg width="20" height="20" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v4h5a1 1 0 0 1 1 1v11h-6v-4h-3v4H4zm3-13v2h2V8H7zm0 4v2h2v-2H7zm0 4v2h2v-2H7zm4-8v2h2V8h-2zm0 4v2h2v-2h-2zm5 0v2h2v-2h-2zm0 4v2h2v-2h-2z"/></svg></div>`;
-    const SHOPEE_AVATAR_HTML = `<div class="shopee-icon-box"><svg width="22" height="22" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M19 7h-3V6a4 4 0 0 0-8 0v1H5a1 1 0 0 0-1 1v11a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V8a1 1 0 0 0-1-1zm-9-1a2 2 0 0 1 4 0v1h-4V6zm7 8.5c0 1.5-1.2 2.5-3 2.5-1.5 0-2.5-.8-2.8-1.8l1.4-.6c.2.5.7.9 1.4.9.8 0 1.3-.4 1.3-1s-.5-.9-1.5-1.2c-1.8-.5-2.8-1.2-2.8-2.6 0-1.4 1.2-2.4 2.8-2.4 1.4 0 2.3.7 2.6 1.6l-1.3.6c-.2-.4-.6-.7-1.3-.7-.7 0-1.2.4-1.2.9s.4.8 1.4 1.1c1.9.5 2.9 1.2 2.9 2.7z"/></svg></div>`;
     const SEABANK_MINI_ICON_HTML = `<svg width="15" height="16" viewBox="0 0 74 81" class="flex-shrink-0"><use href="#seabank-icon"/></svg>`;
 
     try {
@@ -205,14 +204,16 @@
                 refNo: txRefNo
             });
 
-            SeaBankDB.addRecentTransfer({
-                name: finalName,
-                bank: finalBankShort,
-                acquirerFull: finalAcquirerFull,
-                accountNo: finalAcc,
-                city: finalCity,
-                iconType: isQris ? "merchant" : (isSeabank ? "seabank" : (isShopeePay ? "shopee" : "user"))
-            });
+            if (!isQris) {
+                SeaBankDB.addRecentTransfer({
+                    name: finalName,
+                    bank: finalBankShort,
+                    acquirerFull: finalAcquirerFull,
+                    accountNo: finalAcc,
+                    city: finalCity,
+                    iconType: isSeabank ? "seabank" : (isShopeePay ? "shopee" : (currentState.iconType || "user"))
+                });
+            }
         } catch (e) { }
 
         window.location.href = "receipt.html?txid=" + encodeURIComponent(lockedTxId);
@@ -262,7 +263,7 @@
             setHidden(acquirerCard, true);
         } else {
             if (avatarWrap) {
-                avatarWrap.innerHTML = currentState.iconType === "shopee" ? SHOPEE_AVATAR_HTML : USER_AVATAR_HTML;
+                avatarWrap.innerHTML = SeaBankUtils.renderEntityIcon(currentState, "md");
             }
             if (nameEl) nameEl.textContent = currentState.name || "-";
             if (subWrap) {
