@@ -2,6 +2,7 @@
     const videoEl = document.getElementById("qrisVideo");
     const canvasEl = document.getElementById("qrisCanvas");
     const statusEl = document.getElementById("qrisCameraStatus");
+    const btnRetry = document.getElementById("btnRetryCamera");
     const btnBack = document.getElementById("btnBackQris");
     const btnFlash = document.getElementById("btnToggleFlash");
     const btnGallery = document.getElementById("btnOpenGallery");
@@ -11,6 +12,7 @@
     let videoTrack = null;
     let torchEnabled = false;
     let isScanning = false;
+    let isDetecting = false;
     let isHandled = false;
     let rafId = null;
     let lastScanTs = 0;
@@ -25,19 +27,28 @@
         }
     }
 
-    function showStatus(msg) {
-        if (!statusEl) return;
-        if (msg) {
-            statusEl.textContent = msg;
-            statusEl.classList.remove("is-hidden");
-        } else {
-            statusEl.textContent = "";
-            statusEl.classList.add("is-hidden");
+    function showStatus(msg, showRetry) {
+        if (statusEl) {
+            if (msg) {
+                statusEl.textContent = msg;
+                statusEl.classList.remove("is-hidden");
+            } else {
+                statusEl.textContent = "";
+                statusEl.classList.add("is-hidden");
+            }
+        }
+        if (btnRetry) {
+            if (showRetry) {
+                btnRetry.classList.remove("is-hidden");
+            } else {
+                btnRetry.classList.add("is-hidden");
+            }
         }
     }
 
     function stopCamera() {
         isScanning = false;
+        isDetecting = false;
         if (rafId) {
             cancelAnimationFrame(rafId);
             rafId = null;
@@ -48,6 +59,9 @@
             });
             mediaStream = null;
             videoTrack = null;
+        }
+        if (videoEl) {
+            videoEl.srcObject = null;
         }
         torchEnabled = false;
         if (btnFlash) btnFlash.classList.remove("active");
@@ -104,31 +118,25 @@
         return new ImageData(out, imageData.width, imageData.height);
     }
 
-    function scanVideoFrame(timestamp) {
-        if (!isScanning || isHandled) return;
-        rafId = requestAnimationFrame(scanVideoFrame);
-
-        if (timestamp - lastScanTs < 150) return;
-        lastScanTs = timestamp;
-
-        if (!videoEl || videoEl.readyState < 2 || !videoEl.videoWidth || !videoEl.videoHeight) {
-            return;
+    function extractBlueChannel(imageData) {
+        const out = new Uint8ClampedArray(imageData.data.length);
+        const src = imageData.data;
+        let minB = 255;
+        let maxB = 0;
+        for (let i = 0; i < src.length; i += 4) {
+            const b = src[i + 2];
+            if (b < minB) minB = b;
+            if (b > maxB) maxB = b;
         }
-
-        if (nativeDetector) {
-            nativeDetector.detect(videoEl).then(function (barcodes) {
-                if (isHandled) return;
-                if (barcodes && barcodes.length > 0 && barcodes[0].rawValue) {
-                    handleDecodedText(barcodes[0].rawValue);
-                    return;
-                }
-                scanFrameViaCanvas();
-            }).catch(function () {
-                scanFrameViaCanvas();
-            });
-        } else {
-            scanFrameViaCanvas();
+        const range = Math.max(1, maxB - minB);
+        for (let i = 0; i < src.length; i += 4) {
+            const norm = ((src[i + 2] - minB) / range) * 255;
+            out[i] = norm;
+            out[i + 1] = norm;
+            out[i + 2] = norm;
+            out[i + 3] = 255;
         }
+        return new ImageData(out, imageData.width, imageData.height);
     }
 
     function scanFrameViaCanvas() {
@@ -140,23 +148,23 @@
         const ctx = canvasEl.getContext("2d", { willReadFrequently: true });
         if (!ctx) return;
 
-        const cropSize = Math.floor(Math.min(vw, vh) * 0.78);
+        const cropSize = Math.floor(Math.min(vw, vh) * 0.8);
         const sx = Math.floor((vw - cropSize) / 2);
         const sy = Math.floor((vh - cropSize) / 2);
-        const targetSize = Math.min(cropSize, 640);
+        const targetSize = Math.min(cropSize, 600);
 
         canvasEl.width = targetSize;
         canvasEl.height = targetSize;
         ctx.drawImage(videoEl, sx, sy, cropSize, cropSize, 0, 0, targetSize, targetSize);
 
         const cropData = ctx.getImageData(0, 0, targetSize, targetSize);
-        const cropResult = decodeWithJsQR(cropData);
+        const cropResult = decodeWithJsQR(cropData) || decodeWithJsQR(extractBlueChannel(cropData));
         if (cropResult) {
             handleDecodedText(cropResult);
             return;
         }
 
-        const scale = Math.min(1, 720 / Math.max(vw, vh));
+        const scale = Math.min(1, 640 / Math.max(vw, vh));
         const fw = Math.max(1, Math.round(vw * scale));
         const fh = Math.max(1, Math.round(vh * scale));
         canvasEl.width = fw;
@@ -170,11 +178,44 @@
         }
     }
 
-    function startCamera() {
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-            showStatus("Kamera tidak didukung di browser ini. Gunakan tombol Galeri untuk memindai foto QRIS.");
+    function scanVideoFrame(timestamp) {
+        if (!isScanning || isHandled) return;
+        rafId = requestAnimationFrame(scanVideoFrame);
+
+        if (isDetecting || timestamp - lastScanTs < 180) return;
+        lastScanTs = timestamp;
+
+        if (!videoEl || videoEl.readyState < 2 || !videoEl.videoWidth || !videoEl.videoHeight) {
             return;
         }
+
+        if (nativeDetector) {
+            isDetecting = true;
+            nativeDetector.detect(videoEl).then(function (barcodes) {
+                isDetecting = false;
+                if (isHandled) return;
+                if (barcodes && barcodes.length > 0 && barcodes[0].rawValue) {
+                    handleDecodedText(barcodes[0].rawValue);
+                    return;
+                }
+                scanFrameViaCanvas();
+            }).catch(function () {
+                isDetecting = false;
+                scanFrameViaCanvas();
+            });
+        } else {
+            scanFrameViaCanvas();
+        }
+    }
+
+    function startCamera() {
+        stopCamera();
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            showStatus("Kamera tidak didukung di browser ini. Ketuk Galeri untuk memilih foto QRIS.", false);
+            return;
+        }
+
+        showStatus("Membuka kamera...", false);
 
         const primaryConstraints = {
             video: {
@@ -186,6 +227,8 @@
         };
 
         navigator.mediaDevices.getUserMedia(primaryConstraints).catch(function () {
+            return navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+        }).catch(function () {
             return navigator.mediaDevices.getUserMedia({ video: true, audio: false });
         }).then(function (stream) {
             if (isHandled) {
@@ -196,23 +239,25 @@
             const tracks = stream.getVideoTracks();
             videoTrack = tracks.length > 0 ? tracks[0] : null;
 
-            if (videoTrack && typeof videoTrack.applyConstraints === "function") {
-                try {
-                    const caps = videoTrack.getCapabilities ? videoTrack.getCapabilities() : {};
-                    if (caps.focusMode && caps.focusMode.includes("continuous")) {
-                        videoTrack.applyConstraints({ advanced: [{ focusMode: "continuous" }] }).catch(function () { });
-                    }
-                } catch (e) { }
-            }
-
+            videoEl.muted = true;
+            videoEl.playsInline = true;
+            videoEl.setAttribute("muted", "");
+            videoEl.setAttribute("playsinline", "");
             videoEl.srcObject = stream;
-            return videoEl.play().then(function () {
-                showStatus("");
-                isScanning = true;
-                rafId = requestAnimationFrame(scanVideoFrame);
-            });
+
+            const playPromise = videoEl.play();
+            if (playPromise && typeof playPromise.then === "function") {
+                return playPromise.then(function () {
+                    showStatus("", false);
+                    isScanning = true;
+                    rafId = requestAnimationFrame(scanVideoFrame);
+                });
+            }
+            showStatus("", false);
+            isScanning = true;
+            rafId = requestAnimationFrame(scanVideoFrame);
         }).catch(function () {
-            showStatus("Izin kamera ditolak atau kamera tidak tersedia. Ketuk Galeri untuk memilih foto QRIS.");
+            showStatus("Izin kamera diperlukan untuk memindai QRIS, atau gunakan tombol Galeri.", true);
         });
     }
 
@@ -264,6 +309,9 @@
                 const direct = decodeWithJsQR(rawImgData);
                 if (direct) return direct;
 
+                const blue = decodeWithJsQR(extractBlueChannel(rawImgData));
+                if (blue) return blue;
+
                 const boosted = decodeWithJsQR(boostContrast(rawImgData));
                 if (boosted) return boosted;
             }
@@ -278,7 +326,7 @@
             ctx.drawImage(img, sx, sy, cropW, cropW, 0, 0, outSize, outSize);
 
             const cropData = ctx.getImageData(0, 0, outSize, outSize);
-            return decodeWithJsQR(cropData) || decodeWithJsQR(boostContrast(cropData));
+            return decodeWithJsQR(cropData) || decodeWithJsQR(extractBlueChannel(cropData)) || decodeWithJsQR(boostContrast(cropData));
         }
 
         if (nativeDetector) {
@@ -330,6 +378,10 @@
                 stopCamera();
                 window.location.href = "index.html";
             });
+        }
+
+        if (btnRetry) {
+            btnRetry.addEventListener("click", startCamera);
         }
 
         if (btnFlash) {

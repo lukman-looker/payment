@@ -1,4 +1,4 @@
-const CACHE_NAME = 'seabank-pwa-v18';
+const CACHE_NAME = 'seabank-pwa-v19';
 const PRECACHE_URLS = [
   './',
   './manifest.json',
