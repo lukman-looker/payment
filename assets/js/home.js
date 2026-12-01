@@ -451,7 +451,7 @@
         const btnNavQris = document.getElementById("btnNavQris");
         if (btnNavQris) {
             btnNavQris.addEventListener("click", function () {
-                window.location.href = "transfer.html?mode=qris";
+                window.location.href = "qris.html";
             });
         }
 

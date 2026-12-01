@@ -27,6 +27,15 @@ const SeaBankUtils = (function () {
     return `${year}${month}${day}435010651057${rand}`;
   }
 
+  function generateRefNo() {
+    const chars = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    let out = "00F8";
+    for (let i = 0; i < 8; i++) {
+      out += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return out;
+  }
+
   function showToast(msg, toastId) {
     const toast = document.getElementById(toastId || "toastMsg");
     if (!toast) return;
@@ -52,6 +61,7 @@ const SeaBankUtils = (function () {
     formatRupiah: formatRupiah,
     formatDateTime: formatDateTime,
     generateTxId: generateTxId,
+    generateRefNo: generateRefNo,
     showToast: showToast,
     getQueryParams: getQueryParams,
     registerServiceWorker: registerServiceWorker

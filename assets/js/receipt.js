@@ -62,31 +62,29 @@
                 recNameEl.textContent = targetTx.recipientName;
             }
 
-            const isWarkop = ((targetTx.recipientName || "") + " " + (targetTx.title || "")).toUpperCase().includes("WARKOP");
-
             const recCityEl = document.getElementById("recipientCityDisplay");
             if (recCityEl) {
-                recCityEl.textContent = isWarkop ? "SIDOARJO" : (targetTx.recipientCity || "SIDOARJO");
+                recCityEl.textContent = targetTx.recipientCity || "INDONESIA";
             }
 
             const acquirerEl = document.getElementById("acquirerNameDisplay");
             if (acquirerEl) {
-                acquirerEl.textContent = isWarkop ? "BANK BRI" : (targetTx.acquirer || "BANK BRI");
+                acquirerEl.textContent = targetTx.acquirer || "BANK BRI";
             }
 
             const refNoEl = document.getElementById("refNoRow");
             if (refNoEl) {
-                refNoEl.textContent = isWarkop ? "00F8001VT1J7" : (targetTx.refNo || "00F8001VT1J7");
+                refNoEl.textContent = targetTx.refNo || SeaBankUtils.generateRefNo();
             }
 
             const terminalIdEl = document.getElementById("terminalIdRow");
             if (terminalIdEl) {
-                terminalIdEl.textContent = isWarkop ? "A01" : (targetTx.terminalId || "A01");
+                terminalIdEl.textContent = targetTx.terminalId || "A01";
             }
 
             const methodEl = document.getElementById("methodRow");
             if (methodEl) {
-                methodEl.textContent = isWarkop ? "QRIS" : (targetTx.method || "QRIS");
+                methodEl.textContent = targetTx.method || "QRIS";
             }
         } else {
             if (paramAmount && parseInt(paramAmount, 10) > 0) {
@@ -109,11 +107,12 @@
 
         try {
             if (targetTx && targetTx.recipientName) {
-                const isWarkop = ((targetTx.recipientName || "") + " " + (targetTx.title || "")).toUpperCase().includes("WARKOP");
-                const recName = isWarkop ? "WARKOP SAE GEDANGAN" : targetTx.recipientName;
-                const bankName = isWarkop ? "BANK BRI" : (targetTx.acquirer || "BANK BRI");
-                const refNo = isWarkop ? "00F8001VT1J7" : (targetTx.refNo || targetTx.recipientAccount || "00F8001VT1J7");
-                const city = isWarkop ? "SIDOARJO" : (targetTx.recipientCity || "SIDOARJO");
+                const isQris = (targetTx.method || "").toUpperCase() === "QRIS" || targetTx.category === "qris";
+                const recName = targetTx.recipientName;
+                const bankName = targetTx.acquirerShort || targetTx.acquirer || "BRI";
+                const acquirerFull = targetTx.acquirer || bankName;
+                const accountNo = targetTx.acquirerPan || targetTx.recipientAccount || targetTx.refNo || "";
+                const city = targetTx.recipientCity || "";
                 const list = SeaBankDB.getRecentTransfers();
                 const found = list.some(function (r) {
                     return (r.name || "").trim().toUpperCase() === recName.trim().toUpperCase();
@@ -122,9 +121,10 @@
                     SeaBankDB.addRecentTransfer({
                         name: recName,
                         bank: bankName,
-                        accountNo: refNo,
+                        acquirerFull: acquirerFull,
+                        accountNo: accountNo,
                         city: city,
-                        iconType: isWarkop ? "merchant" : (bankName.toLowerCase().includes("sea") ? "seabank" : "user")
+                        iconType: isQris ? "merchant" : (bankName.toLowerCase().includes("sea") ? "seabank" : "user")
                     });
                 }
             }

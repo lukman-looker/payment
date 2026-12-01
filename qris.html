@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Scan QRIS</title>
+    <meta name="theme-color" content="#000000">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="SeaBank">
+    <link rel="icon" type="image/svg+xml" href="assets/images/logo.svg">
+    <link rel="icon" type="image/png" href="assets/images/icon-192.png">
+    <link rel="shortcut icon" type="image/png" href="assets/images/icon-192.png">
+    <link rel="apple-touch-icon" href="assets/images/icon-192.png">
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="assets/css/common.css">
+    <link rel="stylesheet" href="assets/css/qris.css">
+</head>
+<body>
+    <div class="mobile-screen qris-screen">
+        <video id="qrisVideo" class="qris-video" autoplay playsinline muted></video>
+        <canvas id="qrisCanvas" class="qris-canvas-hidden"></canvas>
+
+        <div class="qris-overlay">
+            <header class="qris-header">
+                <button type="button" class="qris-back-btn" id="btnBackQris" aria-label="Kembali">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M15 18l-6-6 6-6"/>
+                    </svg>
+                </button>
+                <span class="qris-title">Scan QRIS</span>
+            </header>
+
+            <div class="qris-center-wrap">
+                <div class="qris-scan-frame" id="qrisScanFrame">
+                    <span class="scan-corner scan-corner-tl"></span>
+                    <span class="scan-corner scan-corner-tr"></span>
+                    <span class="scan-corner scan-corner-bl"></span>
+                    <span class="scan-corner scan-corner-br"></span>
+                    <div class="qris-camera-status is-hidden" id="qrisCameraStatus"></div>
+                </div>
+
+                <div class="qris-caption">
+                    <span>Scan Kode</span>
+                    <svg class="qris-logo-svg" viewBox="0 0 96 28" fill="#ffffff" aria-label="QRIS">
+                        <path d="M2 8V2h8v2.5H4.5V8H2zm92 12v6h-8v-2.5h5.5V20H94z"/>
+                        <path d="M11 6h14a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-2.5l3 3.5h-4.6l-2.8-3.5H11a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3zm1.5 4v8h11v-8h-11z"/>
+                        <path d="M32 6h14a3 3 0 0 1 3 3v4.2a3 3 0 0 1-2.5 3L50 22h-4.7l-3.1-5.4H36.5V22H32V6zm4.5 3.8v3.4h7.3a.8.8 0 0 0 .8-.8v-1.8a.8.8 0 0 0-.8-.8h-7.3z"/>
+                        <rect x="54" y="6" width="4.6" height="16" rx="0.6"/>
+                        <path d="M64 17.6h4.5c.3 1 .9 1.4 2.4 1.4h6.2c1 0 1.5-.4 1.5-1.1 0-.7-.5-1.1-1.6-1.2l-7.2-.6c-3.4-.3-5.3-1.9-5.3-4.9C64.5 7.9 67 6 71.1 6h6.4c3.9 0 6.1 1.7 6.3 4.6h-4.5c-.3-.9-.9-1.3-2.3-1.3h-5.6c-1.1 0-1.7.4-1.7 1.1 0 .7.5 1.1 1.7 1.2l7.1.6c3.5.3 5.4 1.9 5.4 4.9 0 3.3-2.4 5-6.6 5H70.8c-4.1 0-6.5-1.6-6.8-4.5z"/>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="qris-bottom-actions">
+                <button type="button" class="qris-action-item" id="btnToggleFlash" aria-label="Flash">
+                    <span class="qris-action-circle">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M7 3h10v3l-2.5 3v12h-5V9L7 6V3z"/>
+                            <line x1="7" y1="6" x2="17" y2="6"/>
+                            <circle cx="12" cy="13" r="1" fill="#ffffff" stroke="none"/>
+                        </svg>
+                    </span>
+                    <span class="qris-action-label">Flash</span>
+                </button>
+
+                <button type="button" class="qris-action-item" id="btnOpenGallery" aria-label="Galeri">
+                    <span class="qris-action-circle">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="4" width="18" height="16" rx="2"/>
+                            <circle cx="8.5" cy="9.5" r="1.5"/>
+                            <path d="M21 15l-4.5-4.5L9 18"/>
+                            <path d="M13 18l-3-3-4 4"/>
+                        </svg>
+                    </span>
+                    <span class="qris-action-label">Galeri</span>
+                </button>
+            </div>
+        </div>
+
+        <input type="file" id="qrisGalleryInput" accept="image/*" class="is-hidden">
+        <div class="toast qris-toast" id="toastMsg"></div>
+    </div>
+
+    <script src="assets/js/vendor/jsqr.min.js"></script>
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/qris-parser.js"></script>
+    <script src="assets/js/qris.js"></script>
+</body>
+</html>

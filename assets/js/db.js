@@ -22,8 +22,9 @@ const DEFAULT_SEABANK_DATA = {
     {
       id: "rec_warkop",
       name: "WARKOP SAE GEDANGAN",
-      bank: "BANK BRI",
-      accountNo: "00F8001VT1J7",
+      bank: "BRI",
+      acquirerFull: "BANK BRI",
+      accountNo: "9360-0002-0040-4892-866",
       city: "SIDOARJO",
       iconType: "merchant"
     },
@@ -83,6 +84,8 @@ const DEFAULT_SEABANK_DATA = {
     recipientName: "WARKOP SAE GEDANGAN",
     recipientCity: "SIDOARJO",
     acquirer: "BANK BRI",
+    acquirerShort: "BRI",
+    acquirerPan: "9360-0002-0040-4892-866",
     amount: 10000,
     txId: "2026112043501065105726247",
     refNo: "00F8001VT1J7",
@@ -336,17 +339,18 @@ const SeaBankDB = (function () {
     }
 
     if (tx.recipientName) {
-      const isWarkop = ((tx.recipientName || "") + " " + (tx.title || "")).toUpperCase().includes("WARKOP");
       data.lastTransaction = {
         title: tx.title || tx.recipientName,
         recipientName: tx.recipientName,
-        recipientCity: isWarkop ? "SIDOARJO" : (tx.recipientCity || "INDONESIA"),
-        acquirer: isWarkop ? "BANK BRI" : (tx.acquirer || (tx.bank ? "BANK " + tx.bank.toUpperCase() : "BANK BRI")),
+        recipientCity: tx.recipientCity || "INDONESIA",
+        acquirer: tx.acquirer || (tx.bank ? tx.bank.toUpperCase() : "BANK BRI"),
+        acquirerShort: tx.acquirerShort || tx.bank || tx.acquirer || "BRI",
+        acquirerPan: tx.acquirerPan || tx.recipientAccount || "",
         amount: newTx.amount,
         txId: tx.txId || ("2026" + Date.now()),
-        refNo: tx.refNo || ("REF" + Math.random().toString(36).substring(2, 10).toUpperCase()),
+        refNo: tx.refNo || ("00F8" + Math.random().toString(36).substring(2, 10).toUpperCase()),
         terminalId: tx.terminalId || "A01",
-        method: isWarkop ? "QRIS" : (tx.category === "qris" ? "QRIS" : "SeaBank Transfer"),
+        method: tx.method || (tx.category === "qris" ? "QRIS" : "SeaBank Transfer"),
         time: tx.date,
         senderName: data.user.name,
         senderAccount: "********" + (data.user.cleanAccountNo || "").slice(-4)
