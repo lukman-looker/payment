@@ -65,18 +65,36 @@
             const sign = isPos ? "+Rp " : "-Rp ";
             const amountFormatted = sign + (tx.amount || 0).toLocaleString("id-ID");
             const posClass = isPos ? " positive" : "";
-            const iconHtml = tx.category === "pinjaman" ? `
-                <div class="tx-icon-circle">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="#FFFFFF">
-                        <circle cx="12" cy="12" r="7" fill="none" stroke="#FFFFFF" stroke-width="2" />
-                        <line x1="9" y1="12" x2="15" y2="12" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" />
-                    </svg>
-                </div>` : `
+            let iconHtml = `
                 <svg width="38" height="38" viewBox="0 0 24 24" class="flex-shrink-0">
                     <use href="#user-avatar-icon" />
                 </svg>`;
+            if (tx.category === "pinjaman") {
+                iconHtml = `
+                    <div class="tx-icon-circle">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="#FFFFFF">
+                            <circle cx="12" cy="12" r="7" fill="none" stroke="#FFFFFF" stroke-width="2" />
+                            <line x1="9" y1="12" x2="15" y2="12" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" />
+                        </svg>
+                    </div>`;
+            } else if (tx.category === "qris" || (tx.method || "").toUpperCase() === "QRIS") {
+                iconHtml = `
+                    <div class="merchant-icon-box">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="#FFFFFF">
+                            <path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v4h5a1 1 0 0 1 1 1v11h-6v-4h-3v4H4zm3-13v2h2V8H7zm0 4v2h2v-2H7zm0 4v2h2v-2H7zm4-8v2h2V8h-2zm0 4v2h2v-2h-2zm5 0v2h2v-2h-2zm0 4v2h2v-2h-2z" />
+                        </svg>
+                    </div>`;
+            } else if (tx.category === "shopeepay" || (tx.title || "").toLowerCase().includes("shopee")) {
+                iconHtml = `
+                    <div class="shopee-icon-box">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="#FFFFFF">
+                            <path d="M19 7h-3V6a4 4 0 0 0-8 0v1H5a1 1 0 0 0-1 1v11a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V8a1 1 0 0 0-1-1zm-9-1a2 2 0 0 1 4 0v1h-4V6zm7 8.5c0 1.5-1.2 2.5-3 2.5-1.5 0-2.5-.8-2.8-1.8l1.4-.6c.2.5.7.9 1.4.9.8 0 1.3-.4 1.3-1s-.5-.9-1.5-1.2c-1.8-.5-2.8-1.2-2.8-2.6 0-1.4 1.2-2.4 2.8-2.4 1.4 0 2.3.7 2.6 1.6l-1.3.6c-.2-.4-.6-.7-1.3-.7-.7 0-1.2.4-1.2.9s.4.8 1.4 1.1c1.9.5 2.9 1.2 2.9 2.7z" />
+                        </svg>
+                    </div>`;
+            }
+            const resolvedId = tx.txId || tx.id || "";
             return `
-                <div class="tx-item" data-tx-id="${encodeURIComponent(tx.id || tx.txId || '')}" title="Lihat Bukti Transaksi">
+                <div class="tx-item" data-tx-id="${encodeURIComponent(resolvedId)}" title="Lihat Rincian Transaksi">
                     <div class="tx-left">
                         ${iconHtml}
                         <div>
@@ -187,10 +205,7 @@
     function copyAccountNo() {
         const user = SeaBankDB.getUser();
         const accNo = user.cleanAccountNo || (user.accountNo || "").replace(/\s+/g, "");
-        if (navigator.clipboard) {
-            navigator.clipboard.writeText(accNo).catch(function () {});
-        }
-        SeaBankUtils.showToast("Nomor rekening berhasil disalin");
+        SeaBankUtils.copyText(accNo, "Nomor rekening berhasil disalin");
     }
 
     function scrollToTransactions() {
@@ -298,17 +313,43 @@
 
         const now = new Date();
         const dateStr = SeaBankUtils.formatDateTime(now);
-        const txIdStr = SeaBankUtils.generateTxId(now);
+        const lowerTitle = title.toLowerCase();
+        const lowerDesc = desc.toLowerCase();
+        let category = "seabank";
+        let method = "SeaBank Transfer";
+        let refNo = "";
+        let product = "";
+
+        if (lowerTitle.includes("pinjam")) {
+            category = "pinjaman";
+            method = "SeaBank Pinjam";
+        } else if (lowerTitle.includes("qris") || lowerDesc.includes("qris")) {
+            category = "qris";
+            method = "QRIS";
+            refNo = SeaBankUtils.generateRefNo("qris");
+        } else if (lowerTitle.includes("shopee") || lowerDesc.includes("shopee")) {
+            category = "shopeepay";
+            method = "SeaBank Bayar Instan";
+            refNo = SeaBankUtils.generateRefNo("shopeepay");
+            product = "Top up ShopeePay";
+        }
+
+        const txIdStr = SeaBankUtils.generateTxId(now, category === "shopeepay" ? "shopeepay" : "standard");
 
         SeaBankDB.addTransaction({
+            id: txIdStr,
+            txId: txIdStr,
             title: title,
             desc: desc,
             amount: amount,
             type: type,
-            category: title.toLowerCase().includes("pinjam") ? "pinjaman" : (title.toLowerCase().includes("qris") ? "qris" : "transfer"),
+            category: category,
+            method: method,
+            refNo: refNo,
+            product: product,
+            terminalId: category === "qris" ? "A01" : "",
             date: dateStr,
             timestamp: now.getTime(),
-            txId: txIdStr,
             recipientName: title
         });
 

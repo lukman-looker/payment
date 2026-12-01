@@ -119,9 +119,12 @@
     function submitAmount() {
         const amountToSubmit = (rawAmount && parseInt(rawAmount, 10) > 0) ? rawAmount : "10000";
         const now = new Date();
+        const isQris = currentState.mode === "qris";
+        const isSeabank = currentState.mode === "seabank";
+        const isShopeePay = !isQris && (currentState.iconType === "shopee" || (currentState.bank || "").toLowerCase().includes("shopee"));
+
         const lockedTime = SeaBankUtils.formatDateTime(now);
-        const lockedTxId = SeaBankUtils.generateTxId(now);
-        const generatedRef = SeaBankUtils.generateRefNo();
+        const lockedTxId = SeaBankUtils.generateTxId(now, isShopeePay ? "shopeepay" : "standard");
 
         try {
             localStorage.setItem("transfer_nominal", amountToSubmit);
@@ -141,9 +144,6 @@
         } catch (e) { }
 
         const parsedAmount = parseInt(amountToSubmit, 10);
-        const isQris = currentState.mode === "qris";
-        const isSeabank = currentState.mode === "seabank";
-
         const finalName = currentState.name || "Merchant QRIS";
         const finalCity = currentState.city || (isQris ? "INDONESIA" : "");
         const finalBankShort = currentState.bank || (isSeabank ? "SeaBank" : "BRI");
@@ -151,29 +151,51 @@
         const finalAcc = currentState.accountNo || "";
         const finalTerminal = currentState.terminalId || "A01";
 
-        const txDesc = isQris ? "Pembayaran QRIS" : (isSeabank ? "Transfer SeaBank" : ("Transfer " + finalBankShort));
-        const txCategory = isQris ? "qris" : "transfer";
-        const txMethod = isQris ? "QRIS" : (isSeabank ? "SeaBank Transfer" : "BI-FAST");
+        let txDesc = "Transfer " + finalBankShort;
+        let txCategory = "transfer";
+        let txMethod = "BI-FAST";
+        let txRefNo = SeaBankUtils.generateRefNo("bifast");
+        let txProduct = "";
+
+        if (isQris) {
+            txDesc = "Pembayaran QRIS";
+            txCategory = "qris";
+            txMethod = "QRIS";
+            txRefNo = SeaBankUtils.generateRefNo("qris");
+        } else if (isSeabank) {
+            txDesc = "Transfer SeaBank";
+            txCategory = "seabank";
+            txMethod = "SeaBank Transfer";
+            txRefNo = "";
+        } else if (isShopeePay) {
+            txDesc = "Top up ShopeePay";
+            txCategory = "shopeepay";
+            txMethod = "SeaBank Bayar Instan";
+            txRefNo = SeaBankUtils.generateRefNo("shopeepay");
+            txProduct = "Top up ShopeePay";
+        }
 
         try {
             SeaBankDB.addTransaction({
+                id: lockedTxId,
                 title: finalName,
                 desc: txDesc,
                 amount: parsedAmount,
                 type: "out",
                 category: txCategory,
                 method: txMethod,
+                product: txProduct,
                 date: lockedTime,
                 timestamp: now.getTime(),
                 txId: lockedTxId,
                 recipientName: finalName,
-                recipientCity: finalCity || finalBankShort,
+                recipientCity: finalCity,
                 recipientAccount: finalAcc,
                 acquirer: finalAcquirerFull,
                 acquirerShort: finalBankShort,
                 acquirerPan: isQris ? finalAcc : "",
-                terminalId: finalTerminal,
-                refNo: isQris ? generatedRef : (finalAcc || generatedRef)
+                terminalId: isQris ? finalTerminal : "",
+                refNo: txRefNo
             });
 
             SeaBankDB.addRecentTransfer({
@@ -182,11 +204,11 @@
                 acquirerFull: finalAcquirerFull,
                 accountNo: finalAcc,
                 city: finalCity,
-                iconType: isQris ? "merchant" : (isSeabank ? "seabank" : (currentState.iconType === "shopee" ? "shopee" : "user"))
+                iconType: isQris ? "merchant" : (isSeabank ? "seabank" : (isShopeePay ? "shopee" : "user"))
             });
         } catch (e) { }
 
-        window.location.href = "receipt.html?amount=" + encodeURIComponent(amountToSubmit) + "&time=" + encodeURIComponent(lockedTime) + "&txid=" + encodeURIComponent(lockedTxId);
+        window.location.href = "receipt.html?txid=" + encodeURIComponent(lockedTxId);
     }
 
     function applyModeUI() {
@@ -204,7 +226,7 @@
 
         if (currentState.mode === "qris") {
             if (avatarWrap) avatarWrap.innerHTML = MERCHANT_AVATAR_HTML;
-            if (nameEl) nameEl.textContent = (currentState.name || "MERCHANT QRIS").toUpperCase();
+            if (nameEl) nameEl.textContent = currentState.name || "MERCHANT QRIS";
             if (subWrap) {
                 subWrap.innerHTML = `<span>${(currentState.city || "INDONESIA").toUpperCase()}</span>`;
             }

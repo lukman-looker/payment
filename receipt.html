@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Bukti Transaksi SeaBank</title>
-    <meta name="theme-color" content="#e5e5e5">
+    <title>Rincian Transaksi - SeaBank</title>
+    <meta name="theme-color" content="#ffffff">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -27,113 +27,165 @@
                 <path d="m39.116 59.9188.0813.0406c3.2113 1.3008 6.3007 2.561 9.9186 3.252 10.0405-4.5934 17.0323-14.7153 17.0323-26.4631.0407-16.0161-13.0486-29.06471-29.0647-29.06471s-29.146 13.04861-29.146 29.06471c0 7.317 2.7235 14.0242 7.195 19.1055.8943-.1626 1.7886-.2439 2.7236-.3252 9.2682-.5285 15.6502 2.0731 21.2599 4.3902zm2.0732-19.5933c-.4878-.4878-1.0976-.935-1.8293-1.2602-.7317-.3658-1.5447-.6504-2.3983-.9349-.8943-.2846-1.7073-.6098-2.439-.935-1.7073-.6504-3.1301-1.6259-4.3089-3.008-1.1789-1.3415-1.7073-3.0488-1.7073-5.1219.0406-1.3415.3252-2.5203.813-3.5366.5284-1.0162 1.2195-1.8699 2.1138-2.5203s1.8699-1.1788 2.9674-1.504c1.0976-.3252 2.2764-.4878 3.4959-.4878h.0813c1.8699.0406 3.5366.4065 4.9186 1.0569 1.3821.691 2.6829 1.504 3.9024 2.439l-2.8861 4.1463c-.813-.6098-1.7073-1.0976-2.6016-1.5041-.9349-.4065-2.0731-.6504-3.4146-.7317-1.0162-.0813-1.9512.122-2.7235.6098-.813.4471-1.2195 1.1382-1.2195 2.0325 0 .5284.1219 1.0162.4065 1.4227.2845.4065.691.7724 1.1788 1.0569.4878.3252 1.0163.5285 1.5447.7724.5285.2032 1.0976.4065 1.5854.6097 1.0569.3659 2.1137.813 3.1707 1.3415 1.0568.5284 1.9918 1.1788 2.8454 1.9105.8537.7317 1.5041 1.626 2.0325 2.6422.4878 1.0163.7317 2.1951.6911 3.5772-.0407 1.3415-.3252 2.561-.813 3.5772-.5285 1.0569-1.2602 1.9106-2.1545 2.6423-.9349.7317-1.9918 1.2601-3.2113 1.626-1.2195.3658-2.5609.5284-3.9837.4878-1.3414-.0407-2.5609-.2033-3.6585-.5691-1.0975-.3659-2.1138-.7724-3.0081-1.2602s-1.626-.9756-2.2764-1.504c-.6504-.4472-1.0975-.8537-1.3821-1.1789l2.9675-4.1869c.9756.9349 2.1138 1.7073 3.4552 2.317 1.3415.6504 2.7236.9756 4.1463.9756 1.2195.0407 2.2358-.2439 3.1301-.7723.8943-.5285 1.3007-1.3415 1.3414-2.3577 0-.7724-.2439-1.3821-.7723-1.8699z" fill="#ea5f00"/>
             </g>
             <g id="user-avatar-icon">
-                <circle cx="12" cy="12" r="10" fill="#ea580c"/>
+                <circle cx="12" cy="12" r="10" fill="#ea5f00"/>
                 <circle cx="12" cy="8" r="3" fill="#ffffff"/>
                 <path fill="#ffffff" d="M12 19.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/>
+            </g>
+            <g id="copy-doc-icon">
+                <rect x="9" y="9" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
             </g>
         </defs>
     </svg>
 
-    <div class="receipt-container">
-        <div class="receipt-main">
-            <div class="header-logo" id="headerLogo" title="Kembali ke Beranda">
-                <img src="assets/images/seabank-logo.svg" alt="SeaBank" class="seabank-logo-img">
+    <div class="receipt-screen">
+        <header class="receipt-app-bar" id="receiptAppBar">
+            <div class="receipt-app-bar-left">
+                <button type="button" class="receipt-icon-btn" id="btnBackReceipt" aria-label="Kembali">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#444444" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M15 18l-6-6 6-6"/>
+                    </svg>
+                </button>
+                <span class="receipt-app-title">Rincian Transaksi</span>
             </div>
+            <button type="button" class="receipt-icon-btn" id="btnShareReceipt" title="Tampilan Bukti Transaksi" aria-label="Bagikan">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#222222" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="18" cy="5" r="3"/>
+                    <circle cx="6" cy="12" r="3"/>
+                    <circle cx="18" cy="19" r="3"/>
+                    <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+                    <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+                </svg>
+            </button>
+        </header>
 
-            <div class="subtitle">Bukti Transaksi</div>
-
-            <div class="amount-header" id="amountHeader" title="Ubah nominal di halaman transfer">
-                <span class="currency">Rp</span>
-                <span class="nominal" id="nominalHeader">10.000</span>
-            </div>
-
-            <div class="receipt-card">
-                <div class="receipt-row">
-                    <div class="row-label">Dari</div>
-                    <div class="account-info">
-                        <div class="account-name-wrap">
-                            <svg width="22" height="22" viewBox="0 0 24 24" class="flex-shrink-0">
-                                <use href="#user-avatar-icon"/>
-                            </svg>
-                            <span class="account-name" id="senderNameDisplay">Muhammad Lukman Hakim</span>
-                        </div>
-                        <div class="sub-detail">
-                            <svg width="14" height="15" viewBox="0 0 74 81">
-                                <use href="#seabank-icon"/>
-                            </svg>
-                            <span id="senderAccountDisplay">SeaBank: ********0345</span>
-                        </div>
+        <main class="receipt-scroll">
+            <div class="receipt-main">
+                <div class="proof-header is-hidden" id="proofHeader">
+                    <div class="header-logo" id="headerLogo" title="Kembali ke Rincian Transaksi">
+                        <img src="assets/images/seabank-logo.svg" alt="SeaBank" class="seabank-logo-img">
                     </div>
+                    <div class="subtitle">Bukti Transaksi</div>
                 </div>
 
-                <div class="receipt-row">
-                    <div class="row-label">Ke</div>
-                    <div class="account-info">
-                        <div class="account-name-wrap">
-                            <div class="avatar-circle-sm">
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="#FFFFFF">
-                                    <path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v4h5a1 1 0 0 1 1 1v11h-6v-4h-3v4H4zm3-13v2h2V8H7zm0 4v2h2v-2H7zm0 4v2h2v-2H7zm4-8v2h2V8h-2zm0 4v2h2v-2h-2zm5 0v2h2v-2h-2zm0 4v2h2v-2h-2z"/>
+                <div class="amount-header" id="amountHeader" title="Ubah nominal di halaman transfer">
+                    <span class="currency">Rp</span>
+                    <span class="nominal" id="nominalHeader">10.000</span>
+                </div>
+
+                <div class="receipt-card">
+                    <div class="receipt-row">
+                        <div class="row-label">Dari</div>
+                        <div class="account-info">
+                            <div class="account-name-wrap">
+                                <svg width="22" height="22" viewBox="0 0 24 24" class="flex-shrink-0">
+                                    <use href="#user-avatar-icon"/>
+                                </svg>
+                                <span class="account-name" id="senderNameDisplay">Muhammad Lukman Hakim</span>
+                            </div>
+                            <div class="sub-detail">
+                                <svg width="14" height="15" viewBox="0 0 74 81">
+                                    <use href="#seabank-icon"/>
+                                </svg>
+                                <span id="senderAccountDisplay">SeaBank: 901235670345</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="receipt-row">
+                        <div class="row-label">Ke</div>
+                        <div class="account-info">
+                            <div class="account-name-wrap" id="recipientNameWrap">
+                                <div id="recipientIconWrap" class="flex-shrink-0"></div>
+                                <span class="account-name" id="recipientNameDisplay">WARKOP SAE GEDANGAN</span>
+                                <svg class="recipient-chevron is-hidden" id="recipientChevron" viewBox="0 0 24 24">
+                                    <path d="M9 6l6 6-6 6"/>
                                 </svg>
                             </div>
-                            <span class="account-name" id="recipientNameDisplay">WARKOP SAE GEDANGAN</span>
+                            <div class="sub-detail" id="recipientSubWrap">
+                                <span id="recipientCityDisplay">SIDOARJO</span>
+                            </div>
                         </div>
-                        <div class="sub-detail">
-                            <span id="recipientCityDisplay">SIDOARJO</span>
+                    </div>
+
+                    <div class="receipt-row center-y" id="rowAcquirer">
+                        <div class="row-label">Nama Acquirer</div>
+                        <div class="row-value" id="acquirerNameDisplay">BANK BRI</div>
+                    </div>
+
+                    <div class="receipt-row center-y" id="rowPayMethod">
+                        <div class="row-label">Metode Pembayaran</div>
+                        <div class="payment-method">
+                            <svg width="20" height="22" viewBox="0 0 74 81">
+                                <use href="#seabank-icon"/>
+                            </svg>
+                            <span>SeaBank</span>
                         </div>
+                    </div>
+
+                    <div class="receipt-row center-y" id="rowAmount">
+                        <div class="row-label" id="amountRowLabel">Jumlah</div>
+                        <div class="row-value" id="nominalRow">Rp 10.000</div>
+                    </div>
+
+                    <div class="receipt-row center-y" id="rowTxId">
+                        <div class="row-label">No. Transaksi</div>
+                        <div class="row-value-copy-wrap">
+                            <div class="row-value" id="txIdRow">2026112043501065105726247</div>
+                            <button type="button" class="copy-inline-btn" id="btnCopyTxId" aria-label="Salin No. Transaksi">
+                                <svg width="15" height="15" viewBox="0 0 24 24">
+                                    <use href="#copy-doc-icon"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="receipt-row center-y" id="rowRefNo">
+                        <div class="row-label" id="refNoLabel">No. Referensi</div>
+                        <div class="row-value-copy-wrap">
+                            <div class="row-value" id="refNoRow">00F8001VT1J7</div>
+                            <button type="button" class="copy-inline-btn" id="btnCopyRefNo" aria-label="Salin No. Referensi">
+                                <svg width="15" height="15" viewBox="0 0 24 24">
+                                    <use href="#copy-doc-icon"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="receipt-row center-y" id="rowTerminalId">
+                        <div class="row-label">Terminal ID</div>
+                        <div class="row-value" id="terminalIdRow">A01</div>
+                    </div>
+
+                    <div class="receipt-row center-y" id="rowMethod">
+                        <div class="row-label">Metode Transaksi</div>
+                        <div class="row-value" id="methodRow">QRIS</div>
+                    </div>
+
+                    <div class="receipt-row center-y is-hidden" id="rowProduct">
+                        <div class="row-label">Product</div>
+                        <div class="row-value" id="productRow">Top up ShopeePay</div>
+                    </div>
+
+                    <div class="receipt-row center-y" id="rowTime">
+                        <div class="row-label">Waktu Transaksi</div>
+                        <div class="row-value" id="txTimeRow">20 Nov 2026, 23:37</div>
                     </div>
                 </div>
 
-                <div class="receipt-row center-y">
-                    <div class="row-label">Nama Acquirer</div>
-                    <div class="row-value" id="acquirerNameDisplay">BANK BRI</div>
-                </div>
-
-                <div class="receipt-row center-y">
-                    <div class="row-label">Metode Pembayaran</div>
-                    <div class="payment-method">
-                        <svg width="20" height="22" viewBox="0 0 74 81">
-                            <use href="#seabank-icon"/>
-                        </svg>
-                        <span>SeaBank</span>
-                    </div>
-                </div>
-
-                <div class="receipt-row center-y">
-                    <div class="row-label">Jumlah</div>
-                    <div class="row-value" id="nominalRow">Rp 10.000</div>
-                </div>
-
-                <div class="receipt-row center-y">
-                    <div class="row-label">No. Transaksi</div>
-                    <div class="row-value" id="txIdRow">2026112043501065105726247</div>
-                </div>
-
-                <div class="receipt-row center-y">
-                    <div class="row-label">No. Referensi</div>
-                    <div class="row-value" id="refNoRow">00F8001VT1J7</div>
-                </div>
-
-                <div class="receipt-row center-y">
-                    <div class="row-label">Terminal ID</div>
-                    <div class="row-value" id="terminalIdRow">A01</div>
-                </div>
-
-                <div class="receipt-row center-y">
-                    <div class="row-label">Metode Transaksi</div>
-                    <div class="row-value" id="methodRow">QRIS</div>
-                </div>
-
-                <div class="receipt-row center-y">
-                    <div class="row-label">Waktu Transaksi</div>
-                    <div class="row-value" id="txTimeRow">20 Nov 2026, 23:37</div>
+                <div class="note-card is-hidden" id="noteCard">
+                    <div class="note-label">Catatan</div>
+                    <div class="note-text" id="noteText"></div>
                 </div>
             </div>
-        </div>
 
-        <div class="footer-wrap">
-            <a href="#" class="help-link">Butuh Bantuan?</a>
-            <div class="footer-note">Resi ini merupakan bukti transaksi yang sah.</div>
-        </div>
+            <div class="footer-wrap">
+                <a href="javascript:void(0)" class="help-link">Butuh Bantuan?</a>
+                <div class="footer-note is-hidden" id="footerProofNote">Resi ini merupakan bukti transaksi yang sah.</div>
+            </div>
+        </main>
+
+        <div class="toast receipt-toast" id="toastMsg">Berhasil disalin</div>
     </div>
 
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>

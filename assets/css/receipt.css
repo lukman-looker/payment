@@ -1,16 +1,90 @@
-.receipt-container {
+.receipt-screen {
     width: 100%;
     max-width: 390px;
-    background-color: #f6f7f9;
-    padding: 28px 16px 24px;
+    background-color: var(--color-bg-screen);
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    border-radius: 14px;
+    overflow: hidden;
+    position: relative;
+    min-height: 812px;
+    max-height: 100dvh;
+}
+
+@media (max-width: 480px) {
+    body {
+        background-color: var(--color-bg-screen);
+    }
+
+    .receipt-screen {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        max-width: 100%;
+        min-height: 0;
+        max-height: none;
+        height: auto;
+        border-radius: 0;
+        box-shadow: none;
+    }
+}
+
+.receipt-app-bar {
+    flex-shrink: 0;
+    background-color: #ffffff;
+    padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.receipt-app-bar-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.receipt-icon-btn {
+    background: none;
+    border: none;
+    color: #333333;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 50%;
+}
+
+.receipt-icon-btn:active {
+    background-color: #f0f0f0;
+}
+
+.receipt-app-title {
+    font-size: 19px;
+    font-weight: 500;
+    color: #1f1f1f;
+}
+
+.receipt-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 18px 14px calc(28px + env(safe-area-inset-bottom, 0px));
     display: flex;
     flex-direction: column;
     align-items: center;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
-    border-radius: 12px;
-    overflow: hidden;
-    min-height: 812px;
-    justify-content: space-between;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+    scrollbar-width: none;
+}
+
+.receipt-scroll::-webkit-scrollbar {
+    display: none;
 }
 
 .receipt-main {
@@ -20,14 +94,11 @@
     align-items: center;
 }
 
-@media (max-width: 480px) {
-    .receipt-container {
-        max-width: 100%;
-        border-radius: 0;
-        box-shadow: none;
-        min-height: 100vh;
-        padding: 24px 14px 20px;
-    }
+.proof-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 8px;
 }
 
 .header-logo {
@@ -53,7 +124,7 @@
     font-size: 13.5px;
     color: var(--color-text-muted);
     font-weight: 400;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
 }
 
 .amount-header {
@@ -61,7 +132,7 @@
     align-items: baseline;
     justify-content: center;
     gap: 6px;
-    margin-bottom: 20px;
+    margin: 6px 0 22px;
     color: #111111;
     cursor: pointer;
     transition: transform 0.1s;
@@ -72,31 +143,30 @@
 }
 
 .amount-header .currency {
-    font-size: 18px;
+    font-size: 17px;
     font-weight: 600;
 }
 
 .amount-header .nominal {
-    font-size: 30px;
-    font-weight: 700;
+    font-size: 32px;
+    font-weight: 600;
     letter-spacing: -0.4px;
 }
 
 .receipt-card {
     width: 100%;
     background-color: #ffffff;
-    border-radius: 12px;
+    border-radius: 10px;
     padding: 4px 16px;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
 }
 
 .receipt-row {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    padding: 13px 0;
-    border-bottom: 1px solid var(--color-border-light);
-    gap: 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid #f2f2f2;
+    gap: 14px;
 }
 
 .receipt-row.center-y {
@@ -108,8 +178,8 @@
 }
 
 .row-label {
-    font-size: 13px;
-    color: var(--color-text-muted);
+    font-size: 13.5px;
+    color: #666666;
     flex-shrink: 0;
 }
 
@@ -118,45 +188,116 @@
     flex-direction: column;
     align-items: flex-end;
     text-align: right;
+    min-width: 0;
 }
 
 .account-name-wrap {
     display: flex;
     align-items: center;
+    justify-content: flex-end;
     gap: 7px;
-    margin-bottom: 4px;
+    margin-bottom: 5px;
 }
 
 .account-name {
-    font-size: 13.5px;
-    font-weight: 500;
-    color: #111111;
+    font-size: 14px;
+    font-weight: 400;
+    color: #1f1f1f;
+}
+
+.recipient-chevron {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: #777777;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
 }
 
 .sub-detail {
     display: flex;
     align-items: center;
-    gap: 4px;
-    font-size: 12px;
+    justify-content: flex-end;
+    gap: 5px;
+    font-size: 12.5px;
     color: #777777;
+}
+
+.shopee-circle-sm {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background-color: #ee4d2d;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
 }
 
 .payment-method {
     display: flex;
     align-items: center;
     gap: 6px;
-    font-size: 13.5px;
-    font-weight: 500;
-    color: #111111;
+    font-size: 14px;
+    font-weight: 400;
+    color: #1f1f1f;
+}
+
+.row-value-copy-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 7px;
+    min-width: 0;
+    flex: 1;
 }
 
 .row-value {
-    font-size: 13.5px;
-    color: #111111;
+    font-size: 14px;
+    color: #1f1f1f;
     text-align: right;
     font-weight: 400;
     line-height: 1.4;
     word-break: break-all;
+}
+
+.copy-inline-btn {
+    background: none;
+    border: none;
+    color: #888888;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 2px;
+    flex-shrink: 0;
+}
+
+.copy-inline-btn:active {
+    opacity: 0.6;
+}
+
+.note-card {
+    width: 100%;
+    background-color: #ffffff;
+    border-radius: 10px;
+    padding: 14px 16px 16px;
+    margin-top: 10px;
+}
+
+.note-label {
+    font-size: 13.5px;
+    color: #666666;
+    margin-bottom: 10px;
+}
+
+.note-text {
+    font-size: 14px;
+    color: #1f1f1f;
+    line-height: 1.4;
+    word-break: break-word;
 }
 
 .footer-wrap {
@@ -164,12 +305,12 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    margin-top: 18px;
+    margin-top: 22px;
 }
 
 .help-link {
-    font-size: 13px;
-    color: var(--color-blue);
+    font-size: 13.5px;
+    color: #1982e1;
     text-decoration: none;
     font-weight: 500;
 }
@@ -179,4 +320,8 @@
     font-size: 12px;
     color: #9e9e9e;
     text-align: center;
+}
+
+.receipt-toast {
+    bottom: 32px;
 }

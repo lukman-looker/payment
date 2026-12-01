@@ -52,17 +52,21 @@ const DEFAULT_SEABANK_DATA = {
   ],
   transactions: [
     {
-      id: "tx_1",
+      id: "2026112143501071248931247",
+      txId: "2026112143501071248931247",
       title: "SeaBank Pinjam",
       desc: "Pembayaran Pinjaman",
       date: "21 Nov 2026, 04:16",
       timestamp: 1795304160000,
       amount: 99019,
       type: "out",
-      category: "pinjaman"
+      category: "pinjaman",
+      method: "SeaBank Pinjam",
+      recipientName: "SeaBank Pinjam"
     },
     {
-      id: "tx_2",
+      id: "2026112043501065105726247",
+      txId: "2026112043501065105726247",
       title: "WARKOP SAE GEDANGAN",
       desc: "Pembayaran QRIS",
       date: "20 Nov 2026, 23:37",
@@ -70,16 +74,19 @@ const DEFAULT_SEABANK_DATA = {
       amount: 10000,
       type: "out",
       category: "qris",
-      txId: "2026112043501065105726247",
       refNo: "00F8001VT1J7",
       terminalId: "A01",
       acquirer: "BANK BRI",
+      acquirerShort: "BRI",
+      acquirerPan: "9360-0002-0040-4892-866",
       recipientCity: "SIDOARJO",
       method: "QRIS",
       recipientName: "WARKOP SAE GEDANGAN"
     }
   ],
   lastTransaction: {
+    id: "2026112043501065105726247",
+    txId: "2026112043501065105726247",
     title: "WARKOP SAE GEDANGAN",
     recipientName: "WARKOP SAE GEDANGAN",
     recipientCity: "SIDOARJO",
@@ -87,13 +94,13 @@ const DEFAULT_SEABANK_DATA = {
     acquirerShort: "BRI",
     acquirerPan: "9360-0002-0040-4892-866",
     amount: 10000,
-    txId: "2026112043501065105726247",
     refNo: "00F8001VT1J7",
     terminalId: "A01",
+    category: "qris",
     method: "QRIS",
     time: "20 Nov 2026, 23:37",
     senderName: "Muhammad Lukman Hakim",
-    senderAccount: "********0345"
+    senderAccount: "901235670345"
   }
 };
 
@@ -110,6 +117,34 @@ const SeaBankDB = (function () {
     return JSON.parse(JSON.stringify(obj));
   }
 
+  function buildStableTxId(ts, category) {
+    const d = new Date(ts || Date.now());
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    const sec = (d.getHours() * 3600) + (d.getMinutes() * 60) + d.getSeconds();
+    const seq = String((d.getDate() * 510000000) + (sec * 5600) + (Math.abs(ts || 0) % 9999)).padStart(11, "0").slice(-11);
+    const suffix = (category === "shopeepay" || category === "instant") ? "99" : "47";
+    return `${year}${month}${day}4350${seq}${suffix}`;
+  }
+
+  function isNumericTxId(val) {
+    return /^\d{20,30}$/.test(String(val || "").trim());
+  }
+
+  function normalizeTransaction(tx) {
+    if (!tx || typeof tx !== "object") return tx;
+    const copy = Object.assign({}, tx);
+    const validTxId = isNumericTxId(copy.txId)
+      ? String(copy.txId).trim()
+      : (isNumericTxId(copy.id) ? String(copy.id).trim() : buildStableTxId(copy.timestamp, copy.category));
+    copy.txId = validTxId;
+    if (!copy.id || !isNumericTxId(copy.id)) {
+      copy.id = validTxId;
+    }
+    return copy;
+  }
+
   function getLocalData() {
     if (cache) return cache;
     try {
@@ -118,8 +153,12 @@ const SeaBankDB = (function () {
         cache = JSON.parse(raw);
         if (!cache.user) cache.user = clone(DEFAULT_SEABANK_DATA.user);
         if (!Array.isArray(cache.recentTransfers)) cache.recentTransfers = clone(DEFAULT_SEABANK_DATA.recentTransfers);
-        if (!Array.isArray(cache.transactions)) cache.transactions = clone(DEFAULT_SEABANK_DATA.transactions);
-        if (!cache.lastTransaction) cache.lastTransaction = clone(DEFAULT_SEABANK_DATA.lastTransaction);
+        if (!Array.isArray(cache.transactions)) {
+          cache.transactions = clone(DEFAULT_SEABANK_DATA.transactions);
+        } else {
+          cache.transactions = cache.transactions.map(normalizeTransaction);
+        }
+        cache.lastTransaction = normalizeTransaction(cache.lastTransaction || clone(DEFAULT_SEABANK_DATA.lastTransaction));
         return cache;
       }
     } catch (e) { }
@@ -166,15 +205,16 @@ const SeaBankDB = (function () {
   function mergeCloudData(cloudData) {
     if (!cloudData || typeof cloudData !== "object") return;
     const local = getLocalData();
+    const rawTxList = Array.isArray(cloudData.transactions)
+      ? cloudData.transactions
+      : (cloudData.transactions ? Object.values(cloudData.transactions) : local.transactions);
     const merged = {
       user: Object.assign({}, local.user, cloudData.user || {}),
       recentTransfers: Array.isArray(cloudData.recentTransfers)
         ? cloudData.recentTransfers
         : (cloudData.recentTransfers ? Object.values(cloudData.recentTransfers) : local.recentTransfers),
-      transactions: Array.isArray(cloudData.transactions)
-        ? cloudData.transactions
-        : (cloudData.transactions ? Object.values(cloudData.transactions) : local.transactions),
-      lastTransaction: Object.assign({}, local.lastTransaction, cloudData.lastTransaction || {})
+      transactions: rawTxList.map(normalizeTransaction),
+      lastTransaction: normalizeTransaction(Object.assign({}, local.lastTransaction, cloudData.lastTransaction || {}))
     };
     saveLocalData(merged);
     setStatus("connected");
@@ -316,16 +356,24 @@ const SeaBankDB = (function () {
   function addTransaction(tx) {
     const data = getLocalData();
     let list = data.transactions || [];
+    const ts = tx.timestamp || Date.now();
+    const cat = tx.category || "transfer";
+    const resolvedTxId = isNumericTxId(tx.txId)
+      ? String(tx.txId).trim()
+      : (isNumericTxId(tx.id) ? String(tx.id).trim() : buildStableTxId(ts, cat));
+
     const newTx = Object.assign({
-      id: tx.id || ("tx_" + Date.now()),
       title: tx.title || "Transaksi",
       desc: tx.desc || "Transfer",
-      date: tx.date || new Date().toLocaleString("id-ID"),
-      timestamp: tx.timestamp || Date.now(),
+      date: tx.date || new Date(ts).toLocaleString("id-ID"),
+      timestamp: ts,
       amount: typeof tx.amount === "number" ? tx.amount : parseInt(tx.amount || "0", 10),
       type: tx.type || "out",
-      category: tx.category || "transfer"
-    }, tx);
+      category: cat
+    }, tx, {
+      id: resolvedTxId,
+      txId: resolvedTxId
+    });
 
     list.unshift(newTx);
     data.transactions = list;
@@ -340,20 +388,25 @@ const SeaBankDB = (function () {
 
     if (tx.recipientName) {
       data.lastTransaction = {
+        id: resolvedTxId,
+        txId: resolvedTxId,
         title: tx.title || tx.recipientName,
         recipientName: tx.recipientName,
-        recipientCity: tx.recipientCity || "INDONESIA",
-        acquirer: tx.acquirer || (tx.bank ? tx.bank.toUpperCase() : "BANK BRI"),
-        acquirerShort: tx.acquirerShort || tx.bank || tx.acquirer || "BRI",
-        acquirerPan: tx.acquirerPan || tx.recipientAccount || "",
+        recipientCity: tx.recipientCity || "",
+        recipientAccount: tx.recipientAccount || "",
+        acquirer: tx.acquirer || (tx.bank ? tx.bank : ""),
+        acquirerShort: tx.acquirerShort || tx.bank || tx.acquirer || "",
+        acquirerPan: tx.acquirerPan || "",
         amount: newTx.amount,
-        txId: tx.txId || ("2026" + Date.now()),
-        refNo: tx.refNo || ("00F8" + Math.random().toString(36).substring(2, 10).toUpperCase()),
-        terminalId: tx.terminalId || "A01",
-        method: tx.method || (tx.category === "qris" ? "QRIS" : "SeaBank Transfer"),
+        refNo: typeof tx.refNo === "string" ? tx.refNo : "",
+        terminalId: tx.terminalId || "",
+        category: cat,
+        method: tx.method || (cat === "qris" ? "QRIS" : "SeaBank Transfer"),
+        product: tx.product || "",
+        note: tx.note || "",
         time: tx.date,
         senderName: data.user.name,
-        senderAccount: "********" + (data.user.cleanAccountNo || "").slice(-4)
+        senderAccount: data.user.cleanAccountNo || (data.user.accountNo || "").replace(/\s+/g, "")
       };
     }
 

@@ -1,4 +1,35 @@
 (function () {
+    let isProofMode = false;
+    let currentTx = null;
+
+    const USER_ICON_HTML = `<svg width="22" height="22" viewBox="0 0 24 24" class="flex-shrink-0"><use href="#user-avatar-icon"/></svg>`;
+    const MERCHANT_ICON_HTML = `<div class="avatar-circle-sm"><svg width="13" height="13" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v4h5a1 1 0 0 1 1 1v11h-6v-4h-3v4H4zm3-13v2h2V8H7zm0 4v2h2v-2H7zm0 4v2h2v-2H7zm4-8v2h2V8h-2zm0 4v2h2v-2h-2zm5 0v2h2v-2h-2zm0 4v2h2v-2h-2z"/></svg></div>`;
+    const SHOPEE_ICON_HTML = `<div class="shopee-circle-sm"><svg width="13" height="13" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M19 7h-3V6a4 4 0 0 0-8 0v1H5a1 1 0 0 0-1 1v11a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V8a1 1 0 0 0-1-1zm-9-1a2 2 0 0 1 4 0v1h-4V6zm7 8.5c0 1.5-1.2 2.5-3 2.5-1.5 0-2.5-.8-2.8-1.8l1.4-.6c.2.5.7.9 1.4.9.8 0 1.3-.4 1.3-1s-.5-.9-1.5-1.2c-1.8-.5-2.8-1.2-2.8-2.6 0-1.4 1.2-2.4 2.8-2.4 1.4 0 2.3.7 2.6 1.6l-1.3.6c-.2-.4-.6-.7-1.3-.7-.7 0-1.2.4-1.2.9s.4.8 1.4 1.1c1.9.5 2.9 1.2 2.9 2.7z"/></svg></div>`;
+    const SEABANK_MINI_HTML = `<svg width="14" height="15" viewBox="0 0 74 81" class="flex-shrink-0"><use href="#seabank-icon"/></svg>`;
+
+    function setHidden(el, hidden) {
+        if (!el) return;
+        if (hidden) {
+            el.classList.add("is-hidden");
+        } else {
+            el.classList.remove("is-hidden");
+        }
+    }
+
+    function detectReceiptType(tx) {
+        if (!tx) return "qris";
+        const cat = String(tx.category || "").toLowerCase();
+        const method = String(tx.method || "").toLowerCase();
+        const desc = String(tx.desc || "").toLowerCase();
+        const bank = String(tx.acquirerShort || tx.acquirer || "").toLowerCase();
+
+        if (cat === "qris" || method === "qris" || desc.includes("qris")) return "qris";
+        if (cat === "shopeepay" || method.includes("instan") || desc.includes("shopee") || bank.includes("shopee")) return "shopeepay";
+        if (cat === "seabank" || method.includes("seabank transfer") || bank === "seabank") return "seabank";
+        if (cat === "pinjaman") return "seabank";
+        return "other";
+    }
+
     function applyAmount(rawVal) {
         const formatted = SeaBankUtils.formatRupiah(rawVal, false);
         const nominalHeader = document.getElementById("nominalHeader");
@@ -11,17 +42,61 @@
         }
     }
 
+    function updateViewMode() {
+        const appBar = document.getElementById("receiptAppBar");
+        const proofHeader = document.getElementById("proofHeader");
+        const footerNote = document.getElementById("footerProofNote");
+        const btnCopyTx = document.getElementById("btnCopyTxId");
+        const btnCopyRef = document.getElementById("btnCopyRefNo");
+        const senderAccEl = document.getElementById("senderAccountDisplay");
+        const chevron = document.getElementById("recipientChevron");
+
+        setHidden(appBar, isProofMode);
+        setHidden(proofHeader, !isProofMode);
+        setHidden(footerNote, !isProofMode);
+        setHidden(btnCopyTx, isProofMode);
+        setHidden(btnCopyRef, isProofMode);
+
+        if (isProofMode && chevron) {
+            setHidden(chevron, true);
+        }
+
+        try {
+            const user = SeaBankDB.getUser();
+            const cleanAcc = (user.cleanAccountNo || (user.accountNo || "").replace(/\s+/g, "")) || "901235670345";
+            if (senderAccEl) {
+                senderAccEl.textContent = isProofMode
+                    ? ("SeaBank: ********" + cleanAcc.slice(-4))
+                    : ("SeaBank: " + cleanAcc);
+            }
+        } catch (e) { }
+    }
+
+    function resolveValidTxId(tx, paramTxId) {
+        if (tx && SeaBankUtils.isValidTxId(tx.txId)) {
+            return String(tx.txId).trim();
+        }
+        if (tx && SeaBankUtils.isValidTxId(tx.id)) {
+            return String(tx.id).trim();
+        }
+        if (SeaBankUtils.isValidTxId(paramTxId)) {
+            return String(paramTxId).trim();
+        }
+        const stored = localStorage.getItem("transfer_tx_id");
+        if (SeaBankUtils.isValidTxId(stored)) {
+            return String(stored).trim();
+        }
+        const dateRef = tx && tx.timestamp ? new Date(tx.timestamp) : new Date();
+        const kind = detectReceiptType(tx) === "shopeepay" ? "shopeepay" : "standard";
+        return SeaBankUtils.generateTxId(dateRef, kind);
+    }
+
     function refreshReceiptUI() {
         try {
             const user = SeaBankDB.getUser();
             const senderNameEl = document.getElementById("senderNameDisplay");
-            const senderAccEl = document.getElementById("senderAccountDisplay");
             if (senderNameEl && user.name) {
                 senderNameEl.textContent = user.name;
-            }
-            if (senderAccEl && user.accountNo) {
-                const clean = user.cleanAccountNo || user.accountNo.replace(/\s+/g, "");
-                senderAccEl.textContent = "SeaBank: ********" + (clean.slice(-4) || "0345");
             }
         } catch (e) { }
 
@@ -35,7 +110,7 @@
             if (paramTxId) {
                 const allTx = SeaBankDB.getTransactions();
                 targetTx = allTx.find(function (t) {
-                    return t.id === paramTxId || t.txId === paramTxId;
+                    return t.txId === paramTxId || t.id === paramTxId;
                 });
             }
             if (!targetTx) {
@@ -43,101 +118,177 @@
             }
         } catch (e) { }
 
-        if (targetTx) {
-            const amt = paramAmount && parseInt(paramAmount, 10) > 0 ? paramAmount : (targetTx.amount || 10000);
-            applyAmount(amt);
+        currentTx = targetTx;
 
-            const txIdEl = document.getElementById("txIdRow");
-            if (txIdEl) {
-                txIdEl.textContent = paramTxId || targetTx.txId || SeaBankUtils.generateTxId();
-            }
+        const rType = detectReceiptType(targetTx);
+        const amt = paramAmount && parseInt(paramAmount, 10) > 0
+            ? paramAmount
+            : (targetTx && targetTx.amount ? targetTx.amount : (localStorage.getItem("transfer_nominal") || "10000"));
+        applyAmount(amt);
 
-            const txTimeEl = document.getElementById("txTimeRow");
-            if (txTimeEl) {
-                txTimeEl.textContent = paramTime || targetTx.time || targetTx.date || SeaBankUtils.formatDateTime();
-            }
-
-            const recNameEl = document.getElementById("recipientNameDisplay");
-            if (recNameEl && targetTx.recipientName) {
-                recNameEl.textContent = targetTx.recipientName;
-            }
-
-            const recCityEl = document.getElementById("recipientCityDisplay");
-            if (recCityEl) {
-                recCityEl.textContent = targetTx.recipientCity || "INDONESIA";
-            }
-
-            const acquirerEl = document.getElementById("acquirerNameDisplay");
-            if (acquirerEl) {
-                acquirerEl.textContent = targetTx.acquirer || "BANK BRI";
-            }
-
-            const refNoEl = document.getElementById("refNoRow");
-            if (refNoEl) {
-                refNoEl.textContent = targetTx.refNo || SeaBankUtils.generateRefNo();
-            }
-
-            const terminalIdEl = document.getElementById("terminalIdRow");
-            if (terminalIdEl) {
-                terminalIdEl.textContent = targetTx.terminalId || "A01";
-            }
-
-            const methodEl = document.getElementById("methodRow");
-            if (methodEl) {
-                methodEl.textContent = targetTx.method || "QRIS";
-            }
-        } else {
-            if (paramAmount && parseInt(paramAmount, 10) > 0) {
-                applyAmount(paramAmount);
-            } else {
-                const stored = localStorage.getItem("transfer_nominal");
-                applyAmount(stored || "10000");
-            }
-
-            const txIdEl = document.getElementById("txIdRow");
-            if (txIdEl) {
-                txIdEl.textContent = paramTxId || localStorage.getItem("transfer_tx_id") || SeaBankUtils.generateTxId();
-            }
-
-            const txTimeEl = document.getElementById("txTimeRow");
-            if (txTimeEl) {
-                txTimeEl.textContent = paramTime || localStorage.getItem("transfer_time_locked") || SeaBankUtils.formatDateTime();
-            }
+        const resolvedTxId = resolveValidTxId(targetTx, paramTxId);
+        const txIdEl = document.getElementById("txIdRow");
+        if (txIdEl) {
+            txIdEl.textContent = resolvedTxId;
         }
 
-        try {
-            if (targetTx && targetTx.recipientName) {
-                const isQris = (targetTx.method || "").toUpperCase() === "QRIS" || targetTx.category === "qris";
-                const recName = targetTx.recipientName;
-                const bankName = targetTx.acquirerShort || targetTx.acquirer || "BRI";
-                const acquirerFull = targetTx.acquirer || bankName;
-                const accountNo = targetTx.acquirerPan || targetTx.recipientAccount || targetTx.refNo || "";
-                const city = targetTx.recipientCity || "";
-                const list = SeaBankDB.getRecentTransfers();
-                const found = list.some(function (r) {
-                    return (r.name || "").trim().toUpperCase() === recName.trim().toUpperCase();
-                });
-                if (!found) {
-                    SeaBankDB.addRecentTransfer({
-                        name: recName,
-                        bank: bankName,
-                        acquirerFull: acquirerFull,
-                        accountNo: accountNo,
-                        city: city,
-                        iconType: isQris ? "merchant" : (bankName.toLowerCase().includes("sea") ? "seabank" : "user")
-                    });
-                }
+        const txTimeEl = document.getElementById("txTimeRow");
+        if (txTimeEl) {
+            txTimeEl.textContent = paramTime
+                || (targetTx && (targetTx.time || targetTx.date))
+                || localStorage.getItem("transfer_time_locked")
+                || SeaBankUtils.formatDateTime();
+        }
+
+        const recIconWrap = document.getElementById("recipientIconWrap");
+        const recNameEl = document.getElementById("recipientNameDisplay");
+        const recChevron = document.getElementById("recipientChevron");
+        const recSubWrap = document.getElementById("recipientSubWrap");
+
+        const rowAcquirer = document.getElementById("rowAcquirer");
+        const rowPayMethod = document.getElementById("rowPayMethod");
+        const amountRowLabel = document.getElementById("amountRowLabel");
+        const rowRefNo = document.getElementById("rowRefNo");
+        const refNoLabel = document.getElementById("refNoLabel");
+        const refNoEl = document.getElementById("refNoRow");
+        const rowTerminalId = document.getElementById("rowTerminalId");
+        const terminalIdEl = document.getElementById("terminalIdRow");
+        const rowMethod = document.getElementById("rowMethod");
+        const methodEl = document.getElementById("methodRow");
+        const rowProduct = document.getElementById("rowProduct");
+        const productEl = document.getElementById("productRow");
+        const acquirerEl = document.getElementById("acquirerNameDisplay");
+        const noteCard = document.getElementById("noteCard");
+        const noteText = document.getElementById("noteText");
+
+        const recName = (targetTx && (targetTx.recipientName || targetTx.title)) || "WARKOP SAE GEDANGAN";
+        const recCity = (targetTx && targetTx.recipientCity) || "SIDOARJO";
+        const recAcc = (targetTx && targetTx.recipientAccount) || "";
+        const acquirerFull = (targetTx && targetTx.acquirer) || "BANK BRI";
+        const acquirerShort = (targetTx && targetTx.acquirerShort) || acquirerFull;
+
+        if (rType === "qris") {
+            if (recIconWrap) recIconWrap.innerHTML = MERCHANT_ICON_HTML;
+            if (recNameEl) recNameEl.textContent = recName;
+            setHidden(recChevron, true);
+            if (recSubWrap) recSubWrap.innerHTML = `<span id="recipientCityDisplay">${recCity.toUpperCase()}</span>`;
+
+            if (acquirerEl) acquirerEl.textContent = acquirerFull;
+            if (amountRowLabel) amountRowLabel.textContent = "Jumlah";
+            if (refNoLabel) refNoLabel.textContent = "No. Referensi";
+            if (refNoEl) refNoEl.textContent = (targetTx && targetTx.refNo) || SeaBankUtils.generateRefNo("qris");
+            if (terminalIdEl) terminalIdEl.textContent = (targetTx && targetTx.terminalId) || "A01";
+            if (methodEl) methodEl.textContent = "QRIS";
+
+            setHidden(rowAcquirer, false);
+            setHidden(rowPayMethod, false);
+            setHidden(rowRefNo, false);
+            setHidden(rowTerminalId, false);
+            setHidden(rowMethod, false);
+            setHidden(rowProduct, true);
+        } else if (rType === "seabank") {
+            if (recIconWrap) recIconWrap.innerHTML = USER_ICON_HTML;
+            if (recNameEl) recNameEl.textContent = recName;
+            setHidden(recChevron, isProofMode);
+            if (recSubWrap) {
+                const subAcc = recAcc || (targetTx && targetTx.acquirerPan) || "";
+                recSubWrap.innerHTML = subAcc
+                    ? `${SEABANK_MINI_HTML}<span>SeaBank: ${subAcc}</span>`
+                    : `<span>${(targetTx && targetTx.desc) || "Transfer SeaBank"}</span>`;
             }
-        } catch (e) { }
+
+            if (amountRowLabel) amountRowLabel.textContent = "Jumlah Transfer";
+
+            setHidden(rowAcquirer, true);
+            setHidden(rowPayMethod, true);
+            setHidden(rowRefNo, true);
+            setHidden(rowTerminalId, true);
+            setHidden(rowMethod, true);
+            setHidden(rowProduct, true);
+        } else if (rType === "shopeepay") {
+            if (recIconWrap) recIconWrap.innerHTML = SHOPEE_ICON_HTML;
+            if (recNameEl) recNameEl.textContent = "ShopeePay";
+            setHidden(recChevron, true);
+            if (recSubWrap) {
+                const subLabel = recAcc && /^\d+$/.test(recAcc)
+                    ? ("ShopeePay: " + recAcc)
+                    : ("Username: " + (recAcc || recName));
+                recSubWrap.innerHTML = `<span>${subLabel}</span>`;
+            }
+
+            if (amountRowLabel) amountRowLabel.textContent = "Jumlah Transfer";
+            if (refNoLabel) refNoLabel.textContent = "No. referensi";
+            if (refNoEl) refNoEl.textContent = (targetTx && targetTx.refNo) || SeaBankUtils.generateRefNo("shopeepay");
+            if (methodEl) methodEl.textContent = (targetTx && targetTx.method) || "SeaBank Bayar Instan";
+            if (productEl) productEl.textContent = (targetTx && targetTx.product) || "Top up ShopeePay";
+
+            setHidden(rowAcquirer, true);
+            setHidden(rowPayMethod, true);
+            setHidden(rowRefNo, false);
+            setHidden(rowTerminalId, true);
+            setHidden(rowMethod, false);
+            setHidden(rowProduct, false);
+        } else {
+            if (recIconWrap) recIconWrap.innerHTML = USER_ICON_HTML;
+            if (recNameEl) recNameEl.textContent = recName;
+            setHidden(recChevron, true);
+            if (recSubWrap) {
+                recSubWrap.innerHTML = `<span>${acquirerShort}: ${recAcc}</span>`;
+            }
+
+            if (amountRowLabel) amountRowLabel.textContent = "Jumlah Transfer";
+            if (refNoLabel) refNoLabel.textContent = "No. Referensi";
+            if (refNoEl) refNoEl.textContent = (targetTx && targetTx.refNo) || SeaBankUtils.generateRefNo("bifast");
+            if (methodEl) methodEl.textContent = (targetTx && targetTx.method) || "BI-FAST";
+
+            setHidden(rowAcquirer, true);
+            setHidden(rowPayMethod, true);
+            setHidden(rowRefNo, false);
+            setHidden(rowTerminalId, true);
+            setHidden(rowMethod, false);
+            setHidden(rowProduct, true);
+        }
+
+        const noteVal = targetTx && targetTx.note ? String(targetTx.note).trim() : "";
+        if (noteVal) {
+            if (noteText) noteText.textContent = noteVal;
+            setHidden(noteCard, false);
+        } else {
+            setHidden(noteCard, true);
+        }
+
+        updateViewMode();
     }
 
     document.addEventListener("DOMContentLoaded", function () {
+        const urlParams = SeaBankUtils.getQueryParams();
+        if ((urlParams.get("view") || "").toLowerCase() === "proof") {
+            isProofMode = true;
+        }
+
         refreshReceiptUI();
+
+        const btnBack = document.getElementById("btnBackReceipt");
+        if (btnBack) {
+            btnBack.addEventListener("click", function () {
+                window.location.href = "index.html";
+            });
+        }
+
+        const btnShare = document.getElementById("btnShareReceipt");
+        if (btnShare) {
+            btnShare.addEventListener("click", function () {
+                isProofMode = true;
+                updateViewMode();
+            });
+        }
 
         const headerLogo = document.getElementById("headerLogo");
         if (headerLogo) {
             headerLogo.addEventListener("click", function () {
-                window.location.href = "index.html";
+                isProofMode = false;
+                updateViewMode();
+                refreshReceiptUI();
             });
         }
 
@@ -148,7 +299,27 @@
             });
         }
 
-        SeaBankUtils.registerServiceWorker('./sw.js');
+        const btnCopyTxId = document.getElementById("btnCopyTxId");
+        if (btnCopyTxId) {
+            btnCopyTxId.addEventListener("click", function () {
+                const txIdEl = document.getElementById("txIdRow");
+                if (txIdEl) {
+                    SeaBankUtils.copyText(txIdEl.textContent, "No. Transaksi berhasil disalin");
+                }
+            });
+        }
+
+        const btnCopyRefNo = document.getElementById("btnCopyRefNo");
+        if (btnCopyRefNo) {
+            btnCopyRefNo.addEventListener("click", function () {
+                const refNoEl = document.getElementById("refNoRow");
+                if (refNoEl) {
+                    SeaBankUtils.copyText(refNoEl.textContent, "No. Referensi berhasil disalin");
+                }
+            });
+        }
+
+        SeaBankUtils.registerServiceWorker("./sw.js");
     });
 
     SeaBankDB.onDataChange(function () {
@@ -163,7 +334,7 @@
             const txTimeEl = document.getElementById("txTimeRow");
             if (txTimeEl) txTimeEl.textContent = e.newValue;
         }
-        if (e.key === "transfer_tx_id" && e.newValue) {
+        if (e.key === "transfer_tx_id" && e.newValue && SeaBankUtils.isValidTxId(e.newValue)) {
             const txIdEl = document.getElementById("txIdRow");
             if (txIdEl) txIdEl.textContent = e.newValue;
         }
@@ -179,7 +350,7 @@
                         const txTimeEl = document.getElementById("txTimeRow");
                         if (txTimeEl) txTimeEl.textContent = ev.data.time;
                     }
-                    if (ev.data.txId) {
+                    if (ev.data.txId && SeaBankUtils.isValidTxId(ev.data.txId)) {
                         const txIdEl = document.getElementById("txIdRow");
                         if (txIdEl) txIdEl.textContent = ev.data.txId;
                     }
