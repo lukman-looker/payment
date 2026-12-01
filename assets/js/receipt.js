@@ -226,14 +226,15 @@
             if (refNoLabel) refNoLabel.textContent = "No. referensi";
             if (refNoEl) refNoEl.textContent = (targetTx && targetTx.refNo) || "-";
             if (methodEl) methodEl.textContent = (targetTx && targetTx.method) || "SeaBank Bayar Instan";
-            if (productEl) productEl.textContent = (targetTx && targetTx.product) || "Top up ShopeePay";
+            const productVal = targetTx && targetTx.product ? String(targetTx.product).trim() : "";
+            if (productEl) productEl.textContent = productVal || "-";
 
             setHidden(rowAcquirer, true);
             setHidden(rowPayMethod, true);
             setHidden(rowRefNo, false);
             setHidden(rowTerminalId, true);
             setHidden(rowMethod, false);
-            setHidden(rowProduct, false);
+            setHidden(rowProduct, !productVal);
         } else {
             if (recIconWrap) recIconWrap.innerHTML = USER_ICON_HTML;
             if (recNameEl) recNameEl.textContent = recName;
