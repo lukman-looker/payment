@@ -1,13 +1,57 @@
 (function () {
     let rawAmount = "";
+    let currentState = {
+        mode: "qris",
+        name: "WARKOP SAE GEDANGAN",
+        bank: "BANK BRI",
+        accountNo: "00F8001VT1J7",
+        city: "SIDOARJO",
+        iconType: "merchant"
+    };
+
     const display = document.getElementById("amountDisplay");
     let bc = null;
+
+    const USER_AVATAR_HTML = `<svg width="38" height="38" viewBox="0 0 24 24" class="flex-shrink-0"><use href="#user-avatar-icon"/></svg>`;
+    const MERCHANT_AVATAR_HTML = `<div class="icon-circle"><svg width="20" height="20" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v4h5a1 1 0 0 1 1 1v11h-6v-4h-3v4H4zm3-13v2h2V8H7zm0 4v2h2v-2H7zm0 4v2h2v-2H7zm4-8v2h2V8h-2zm0 4v2h2v-2h-2zm5 0v2h2v-2h-2zm0 4v2h2v-2h-2z"/></svg></div>`;
+    const SHOPEE_AVATAR_HTML = `<div class="shopee-icon-box"><svg width="22" height="22" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M19 7h-3V6a4 4 0 0 0-8 0v1H5a1 1 0 0 0-1 1v11a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V8a1 1 0 0 0-1-1zm-9-1a2 2 0 0 1 4 0v1h-4V6zm7 8.5c0 1.5-1.2 2.5-3 2.5-1.5 0-2.5-.8-2.8-1.8l1.4-.6c.2.5.7.9 1.4.9.8 0 1.3-.4 1.3-1s-.5-.9-1.5-1.2c-1.8-.5-2.8-1.2-2.8-2.6 0-1.4 1.2-2.4 2.8-2.4 1.4 0 2.3.7 2.6 1.6l-1.3.6c-.2-.4-.6-.7-1.3-.7-.7 0-1.2.4-1.2.9s.4.8 1.4 1.1c1.9.5 2.9 1.2 2.9 2.7z"/></svg></div>`;
+    const SEABANK_MINI_ICON_HTML = `<svg width="15" height="16" viewBox="0 0 74 81" class="flex-shrink-0"><use href="#seabank-icon"/></svg>`;
 
     try {
         if (typeof BroadcastChannel !== "undefined") {
             bc = new BroadcastChannel("transfer_sync");
         }
     } catch (e) { }
+
+    function setHidden(el, shouldHide) {
+        if (!el) return;
+        if (shouldHide) {
+            el.classList.add("is-hidden");
+        } else {
+            el.classList.remove("is-hidden");
+        }
+    }
+
+    function detectTransferMode(params, name, bank, iconType) {
+        const explicitMode = (params.get("mode") || "").toLowerCase();
+        if (explicitMode === "qris" || explicitMode === "seabank" || explicitMode === "other") {
+            return explicitMode;
+        }
+        const upperName = (name || "").toUpperCase();
+        const lowerBank = (bank || "").toLowerCase();
+        const lowerType = (iconType || "").toLowerCase();
+
+        if (lowerType === "merchant" || upperName.includes("WARKOP")) {
+            return "qris";
+        }
+        if (lowerType === "seabank" || lowerBank === "seabank" || lowerBank.includes("seabank")) {
+            return "seabank";
+        }
+        if (bank) {
+            return "other";
+        }
+        return "qris";
+    }
 
     function updateDisplay() {
         if (!display) return;
@@ -36,8 +80,8 @@
     }
 
     function addDigit(digit) {
-        if (digit === '0' || digit === '000') {
-            if (!rawAmount || rawAmount === '0') {
+        if (digit === "0" || digit === "000") {
+            if (!rawAmount || rawAmount === "0") {
                 return;
             }
         }
@@ -80,109 +124,175 @@
             }
         } catch (e) { }
 
-        const nameEl = document.getElementById("recipientName");
-        const cityEl = document.getElementById("recipientCity");
-        const acquirerEl = document.getElementById("acquirerName");
-        const accEl = document.getElementById("acquirerNumber");
-
-        let recipientName = (nameEl ? nameEl.textContent : "WARKOP SAE GEDANGAN").trim();
-        let recipientSub = (cityEl ? cityEl.textContent : "SIDOARJO").trim();
-        let acquirerName = (acquirerEl ? acquirerEl.textContent : "BANK BRI").trim();
-        let acquirerAcc = (accEl ? accEl.textContent : "00F8001VT1J7").trim();
-
-        if (recipientName.toUpperCase().includes("WARKOP")) {
-            recipientSub = "SIDOARJO";
-            acquirerName = "BANK BRI";
-            acquirerAcc = "00F8001VT1J7";
-        }
-
         const parsedAmount = parseInt(amountToSubmit, 10);
+        const isQris = currentState.mode === "qris";
+        const isSeabank = currentState.mode === "seabank";
+        const isWarkop = (currentState.name || "").toUpperCase().includes("WARKOP");
+
+        const finalName = isWarkop ? "WARKOP SAE GEDANGAN" : currentState.name;
+        const finalCity = isWarkop ? "SIDOARJO" : (currentState.city || "");
+        const finalBank = isWarkop ? "BANK BRI" : (currentState.bank || (isSeabank ? "SeaBank" : "BRI"));
+        const finalAcc = isWarkop ? "00F8001VT1J7" : (currentState.accountNo || "");
+
+        const txDesc = isQris ? "Pembayaran QRIS" : (isSeabank ? "Transfer SeaBank" : ("Transfer " + finalBank));
+        const txCategory = isQris ? "qris" : "transfer";
+        const txMethod = isQris ? "QRIS" : (isSeabank ? "SeaBank Transfer" : "BI-FAST");
+
         try {
             SeaBankDB.addTransaction({
-                title: recipientName,
-                desc: "Pembayaran QRIS",
+                title: finalName,
+                desc: txDesc,
                 amount: parsedAmount,
                 type: "out",
-                category: "qris",
-                method: "QRIS",
+                category: txCategory,
+                method: txMethod,
                 date: lockedTime,
                 timestamp: now.getTime(),
                 txId: lockedTxId,
-                recipientName: recipientName,
-                recipientCity: recipientSub,
-                recipientAccount: acquirerAcc,
-                acquirer: acquirerName,
+                recipientName: finalName,
+                recipientCity: finalCity || (isQris ? "SIDOARJO" : finalBank),
+                recipientAccount: finalAcc,
+                acquirer: finalBank,
                 terminalId: "A01",
-                refNo: "00F8001VT1J7"
+                refNo: isWarkop ? "00F8001VT1J7" : (finalAcc || "00F8001VT1J7")
             });
 
             SeaBankDB.addRecentTransfer({
-                name: recipientName,
-                bank: acquirerName,
-                accountNo: acquirerAcc,
-                city: recipientSub,
-                iconType: recipientName.toUpperCase().includes("WARKOP") ? "merchant" : (acquirerName.toLowerCase().includes("sea") ? "seabank" : "user")
+                name: finalName,
+                bank: finalBank,
+                accountNo: finalAcc,
+                city: finalCity,
+                iconType: isWarkop ? "merchant" : (isSeabank ? "seabank" : (currentState.iconType === "shopee" ? "shopee" : "user"))
             });
         } catch (e) { }
 
         window.location.href = "receipt.html?amount=" + encodeURIComponent(amountToSubmit) + "&time=" + encodeURIComponent(lockedTime) + "&txid=" + encodeURIComponent(lockedTxId);
     }
 
+    function applyModeUI() {
+        const avatarWrap = document.getElementById("recipientAvatarWrap");
+        const nameEl = document.getElementById("recipientName");
+        const subWrap = document.getElementById("recipientSubWrap");
+        const limitEl = document.getElementById("transferLimitInfo");
+        const feeLabelEl = document.getElementById("feeLabel");
+        const scheduleCard = document.getElementById("scheduleCard");
+        const processingCard = document.getElementById("processingCard");
+        const favoriteCard = document.getElementById("favoriteCard");
+        const acquirerCard = document.getElementById("acquirerCard");
+        const acquirerNameEl = document.getElementById("acquirerName");
+        const acquirerNumEl = document.getElementById("acquirerNumber");
+
+        if (currentState.mode === "qris") {
+            if (avatarWrap) avatarWrap.innerHTML = MERCHANT_AVATAR_HTML;
+            if (nameEl) nameEl.textContent = (currentState.name || "WARKOP SAE GEDANGAN").toUpperCase();
+            if (subWrap) {
+                subWrap.innerHTML = `<span>${(currentState.city || "SIDOARJO").toUpperCase()}</span>`;
+            }
+            if (feeLabelEl) feeLabelEl.textContent = "Biaya Transaksi";
+            if (acquirerNameEl) acquirerNameEl.textContent = currentState.bank || "BANK BRI";
+            if (acquirerNumEl) acquirerNumEl.textContent = currentState.accountNo || "00F8001VT1J7";
+
+            setHidden(limitEl, true);
+            setHidden(scheduleCard, true);
+            setHidden(processingCard, true);
+            setHidden(favoriteCard, true);
+            setHidden(acquirerCard, false);
+        } else if (currentState.mode === "seabank") {
+            if (avatarWrap) avatarWrap.innerHTML = USER_AVATAR_HTML;
+            if (nameEl) nameEl.textContent = currentState.name || "Penerima SeaBank";
+            if (subWrap) {
+                subWrap.innerHTML = `${SEABANK_MINI_ICON_HTML}<span>SeaBank: ${currentState.accountNo || ""}</span>`;
+            }
+            if (limitEl) limitEl.textContent = "Limit Transfer: Rp 300.000.000";
+            if (feeLabelEl) feeLabelEl.textContent = "Biaya Transfer";
+
+            setHidden(limitEl, false);
+            setHidden(scheduleCard, false);
+            setHidden(processingCard, true);
+            setHidden(favoriteCard, false);
+            setHidden(acquirerCard, true);
+        } else {
+            if (avatarWrap) {
+                avatarWrap.innerHTML = currentState.iconType === "shopee" ? SHOPEE_AVATAR_HTML : USER_AVATAR_HTML;
+            }
+            if (nameEl) nameEl.textContent = currentState.name || "Penerima";
+            if (subWrap) {
+                subWrap.innerHTML = `<span>${currentState.bank || "Bank"}: ${currentState.accountNo || ""}</span>`;
+            }
+            if (limitEl) limitEl.textContent = "Limit Transfer: Rp 10.000.000";
+            if (feeLabelEl) feeLabelEl.textContent = "Biaya Transfer";
+
+            setHidden(limitEl, false);
+            setHidden(scheduleCard, false);
+            setHidden(processingCard, false);
+            setHidden(favoriteCard, true);
+            setHidden(acquirerCard, true);
+        }
+    }
+
     function refreshInputUI() {
         const urlParams = SeaBankUtils.getQueryParams();
-        const param = urlParams.get("amount");
-        if (param && parseInt(param, 10) > 0) {
-            rawAmount = param;
-        } else if (!rawAmount) {
-            const stored = localStorage.getItem("transfer_nominal");
-            if (stored && parseInt(stored, 10) > 0) {
-                rawAmount = stored;
-            }
+        const paramAmount = urlParams.get("amount");
+        if (paramAmount && parseInt(paramAmount, 10) > 0) {
+            rawAmount = paramAmount;
         }
 
-        const nameEl = document.getElementById("recipientName");
-        const cityEl = document.getElementById("recipientCity");
-        const acquirerEl = document.getElementById("acquirerName");
-        const accEl = document.getElementById("acquirerNumber");
+        let name = urlParams.get("name") || "";
+        let bank = urlParams.get("bank") || "";
+        let acc = urlParams.get("acc") || "";
+        let city = urlParams.get("city") || "";
+        let iconType = urlParams.get("type") || "";
+        const explicitMode = (urlParams.get("mode") || "").toLowerCase();
 
-        if (urlParams.has("name")) {
-            const paramName = urlParams.get("name").toUpperCase();
-            if (nameEl) nameEl.textContent = paramName;
-            if (paramName.includes("WARKOP")) {
-                if (cityEl && !urlParams.has("city")) cityEl.textContent = "SIDOARJO";
-                if (acquirerEl && !urlParams.has("bank")) acquirerEl.textContent = "BANK BRI";
-                if (accEl && !urlParams.has("acc")) accEl.textContent = "00F8001VT1J7";
-            }
-        }
-        if (urlParams.has("acc") && accEl) {
-            accEl.textContent = urlParams.get("acc");
-        }
-        if (urlParams.has("bank") && acquirerEl) {
-            acquirerEl.textContent = urlParams.get("bank");
-        }
-        if (urlParams.has("city") && cityEl) {
-            cityEl.textContent = urlParams.get("city").toUpperCase();
-        }
-
-        try {
-            const lastTx = SeaBankDB.getLastTransaction();
-            const recents = SeaBankDB.getRecentTransfers();
-            if (!urlParams.has("name")) {
-                if (lastTx && lastTx.recipientName) {
-                    const isWarkop = (lastTx.recipientName || "").toUpperCase().includes("WARKOP");
-                    if (nameEl) nameEl.textContent = lastTx.recipientName.toUpperCase();
-                    if (cityEl) cityEl.textContent = isWarkop ? "SIDOARJO" : (lastTx.recipientCity ? lastTx.recipientCity.toUpperCase() : "SIDOARJO");
-                    if (acquirerEl) acquirerEl.textContent = isWarkop ? "BANK BRI" : (lastTx.acquirer || "BANK BRI");
-                    if (accEl) accEl.textContent = isWarkop ? "00F8001VT1J7" : (lastTx.refNo || lastTx.recipientAccount || "00F8001VT1J7");
+        if (!name) {
+            try {
+                const lastTx = SeaBankDB.getLastTransaction();
+                const recents = SeaBankDB.getRecentTransfers();
+                if (explicitMode === "qris") {
+                    name = "WARKOP SAE GEDANGAN";
+                    bank = "BANK BRI";
+                    acc = "00F8001VT1J7";
+                    city = "SIDOARJO";
+                    iconType = "merchant";
+                } else if (lastTx && lastTx.recipientName) {
+                    name = lastTx.recipientName;
+                    bank = lastTx.acquirer || "BANK BRI";
+                    acc = lastTx.refNo || lastTx.recipientAccount || "00F8001VT1J7";
+                    city = lastTx.recipientCity || "SIDOARJO";
                 } else if (recents.length > 0) {
-                    const isWarkop = (recents[0].name || "").toUpperCase().includes("WARKOP");
-                    if (nameEl) nameEl.textContent = recents[0].name.toUpperCase();
-                    if (cityEl) cityEl.textContent = isWarkop ? "SIDOARJO" : (recents[0].city ? recents[0].city.toUpperCase() : "SIDOARJO");
-                    if (accEl && recents[0].accountNo) accEl.textContent = recents[0].accountNo;
-                    if (acquirerEl) acquirerEl.textContent = isWarkop ? "BANK BRI" : (recents[0].bank || "BANK BRI");
+                    name = recents[0].name || "";
+                    bank = recents[0].bank || "";
+                    acc = recents[0].accountNo || "";
+                    city = recents[0].city || "";
+                    iconType = recents[0].iconType || "";
                 }
-            }
-        } catch (e) { }
+            } catch (e) { }
+        }
+
+        if (name.toUpperCase().includes("WARKOP")) {
+            name = "WARKOP SAE GEDANGAN";
+            if (!city) city = "SIDOARJO";
+            if (!bank) bank = "BANK BRI";
+            if (!acc) acc = "00F8001VT1J7";
+            iconType = "merchant";
+        }
+
+        if (!iconType && bank.toLowerCase().includes("shopee")) {
+            iconType = "shopee";
+        } else if (!iconType && bank.toLowerCase().includes("seabank")) {
+            iconType = "seabank";
+        }
+
+        currentState = {
+            mode: detectTransferMode(urlParams, name, bank, iconType),
+            name: name || "WARKOP SAE GEDANGAN",
+            bank: bank || "BANK BRI",
+            accountNo: acc || "00F8001VT1J7",
+            city: city || "SIDOARJO",
+            iconType: iconType || "user"
+        };
+
+        applyModeUI();
 
         try {
             const user = SeaBankDB.getUser();
@@ -204,6 +314,23 @@
                 window.location.href = "index.html";
             });
         }
+
+        const btnScheduleToggle = document.getElementById("btnScheduleToggle");
+        if (btnScheduleToggle) {
+            btnScheduleToggle.addEventListener("click", function () {
+                const isActive = btnScheduleToggle.classList.toggle("active");
+                btnScheduleToggle.setAttribute("aria-pressed", isActive ? "true" : "false");
+            });
+        }
+
+        ["btnFavoriteSeabank", "btnFavoriteOther"].forEach(function (id) {
+            const btn = document.getElementById(id);
+            if (btn) {
+                btn.addEventListener("click", function () {
+                    btn.classList.toggle("active");
+                });
+            }
+        });
 
         const keypad = document.getElementById("keypadGrid");
         if (keypad) {
@@ -233,7 +360,7 @@
             }
         });
 
-        SeaBankUtils.registerServiceWorker('./sw.js');
+        SeaBankUtils.registerServiceWorker("./sw.js");
     });
 
     SeaBankDB.onDataChange(function () {

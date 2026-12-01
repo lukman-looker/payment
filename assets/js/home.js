@@ -140,7 +140,7 @@
                     <span>SeaBank: ${item.accountNo || ''}</span>`;
             }
             return `
-                <div class="transfer-item" data-rec-name="${encodeURIComponent(item.name || '')}" data-rec-acc="${encodeURIComponent(item.accountNo || '')}" data-rec-bank="${encodeURIComponent(item.bank || '')}" data-rec-city="${encodeURIComponent(item.city || '')}">
+                <div class="transfer-item" data-rec-name="${encodeURIComponent(item.name || '')}" data-rec-acc="${encodeURIComponent(item.accountNo || '')}" data-rec-bank="${encodeURIComponent(item.bank || '')}" data-rec-city="${encodeURIComponent(item.city || '')}" data-rec-type="${encodeURIComponent(item.iconType || '')}">
                     ${iconHtml}
                     <div>
                         <div class="transfer-detail-title">${item.name || ''}</div>
@@ -158,10 +158,12 @@
                 const acc = item.getAttribute("data-rec-acc");
                 const bank = item.getAttribute("data-rec-bank");
                 const city = item.getAttribute("data-rec-city");
+                const type = item.getAttribute("data-rec-type");
                 let url = "transfer.html?name=" + name;
                 if (acc) url += "&acc=" + acc;
                 if (bank) url += "&bank=" + bank;
                 if (city) url += "&city=" + city;
+                if (type) url += "&type=" + type;
                 window.location.href = url;
             });
         });
@@ -449,7 +451,7 @@
         const btnNavQris = document.getElementById("btnNavQris");
         if (btnNavQris) {
             btnNavQris.addEventListener("click", function () {
-                window.location.href = "transfer.html";
+                window.location.href = "transfer.html?mode=qris";
             });
         }
 
