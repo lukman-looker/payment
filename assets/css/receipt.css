@@ -1,0 +1,182 @@
+.receipt-container {
+    width: 100%;
+    max-width: 390px;
+    background-color: #f6f7f9;
+    padding: 28px 16px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    border-radius: 12px;
+    overflow: hidden;
+    min-height: 812px;
+    justify-content: space-between;
+}
+
+.receipt-main {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+@media (max-width: 480px) {
+    .receipt-container {
+        max-width: 100%;
+        border-radius: 0;
+        box-shadow: none;
+        min-height: 100vh;
+        padding: 24px 14px 20px;
+    }
+}
+
+.header-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: opacity 0.15s;
+}
+
+.header-logo:hover {
+    opacity: 0.85;
+}
+
+.seabank-logo-img {
+    height: 32px;
+    width: auto;
+    display: block;
+}
+
+.subtitle {
+    font-size: 13.5px;
+    color: var(--color-text-muted);
+    font-weight: 400;
+    margin-bottom: 12px;
+}
+
+.amount-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 20px;
+    color: #111111;
+    cursor: pointer;
+    transition: transform 0.1s;
+}
+
+.amount-header:active {
+    transform: scale(0.98);
+}
+
+.amount-header .currency {
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.amount-header .nominal {
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.4px;
+}
+
+.receipt-card {
+    width: 100%;
+    background-color: #ffffff;
+    border-radius: 12px;
+    padding: 4px 16px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
+}
+
+.receipt-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--color-border-light);
+    gap: 12px;
+}
+
+.receipt-row.center-y {
+    align-items: center;
+}
+
+.receipt-row:last-child {
+    border-bottom: none;
+}
+
+.row-label {
+    font-size: 13px;
+    color: var(--color-text-muted);
+    flex-shrink: 0;
+}
+
+.account-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    text-align: right;
+}
+
+.account-name-wrap {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 4px;
+}
+
+.account-name {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: #111111;
+}
+
+.sub-detail {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    color: #777777;
+}
+
+.payment-method {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: #111111;
+}
+
+.row-value {
+    font-size: 13.5px;
+    color: #111111;
+    text-align: right;
+    font-weight: 400;
+    line-height: 1.4;
+    word-break: break-all;
+}
+
+.footer-wrap {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 18px;
+}
+
+.help-link {
+    font-size: 13px;
+    color: var(--color-blue);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.footer-note {
+    margin-top: 12px;
+    font-size: 12px;
+    color: #9e9e9e;
+    text-align: center;
+}
