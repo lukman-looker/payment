@@ -522,6 +522,69 @@ body {
     color: var(--color-primary);
 }
 
+.banner-carousel {
+    margin: 0 14px 12px;
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.banner-track {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+}
+
+.banner-track::-webkit-scrollbar {
+    display: none;
+}
+
+.banner-slide {
+    flex: 0 0 100%;
+    width: 100%;
+    scroll-snap-align: start;
+    aspect-ratio: 720 / 300;
+}
+
+.banner-slide-img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    object-position: center;
+}
+
+.banner-dots {
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    z-index: 2;
+}
+
+.banner-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    border: none;
+    padding: 0;
+    background-color: rgba(255, 255, 255, 0.55);
+    cursor: pointer;
+    transition: width 0.2s ease, background-color 0.2s ease;
+}
+
+.banner-dot.active {
+    width: 16px;
+    background-color: #ffffff;
+}
+
 .promo-banner {
     margin: 0 14px 12px;
     border-radius: 12px;

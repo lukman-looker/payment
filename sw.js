@@ -1,4 +1,4 @@
-const CACHE_NAME = 'seabank-pwa-v14';
+const CACHE_NAME = 'seabank-pwa-v15';
 const PRECACHE_URLS = [
   './',
   './manifest.json',
@@ -13,6 +13,10 @@ const PRECACHE_URLS = [
   './assets/js/transfer.js',
   './assets/js/receipt.js',
   './assets/images/banner-bottom.png',
+  './assets/images/banner/banner-top1.jpeg',
+  './assets/images/banner/banner-top2.jpeg',
+  './assets/images/banner/banner-top3.jpeg',
+  './assets/images/banner/banner-top4.jpeg',
   './assets/images/icon-192.png',
   './assets/images/icon-512.png',
   './assets/images/logo.svg',

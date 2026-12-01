@@ -341,8 +341,80 @@
         }
     }
 
+    function initTopBannerCarousel() {
+        const track = document.getElementById("topBannerTrack");
+        const dotsWrap = document.getElementById("topBannerDots");
+        if (!track || !dotsWrap) return;
+
+        const dots = Array.from(dotsWrap.querySelectorAll(".banner-dot"));
+        const totalSlides = dots.length;
+        if (totalSlides === 0) return;
+
+        let activeIndex = 0;
+        let autoTimer = null;
+
+        function setActiveDot(index) {
+            activeIndex = index;
+            dots.forEach(function (dot, i) {
+                if (i === index) {
+                    dot.classList.add("active");
+                } else {
+                    dot.classList.remove("active");
+                }
+            });
+        }
+
+        function goToSlide(index) {
+            const targetIndex = ((index % totalSlides) + totalSlides) % totalSlides;
+            const slideWidth = track.clientWidth;
+            track.scrollTo({ left: targetIndex * slideWidth, behavior: "smooth" });
+            setActiveDot(targetIndex);
+        }
+
+        function startAutoSlide() {
+            stopAutoSlide();
+            autoTimer = setInterval(function () {
+                goToSlide(activeIndex + 1);
+            }, 4000);
+        }
+
+        function stopAutoSlide() {
+            if (autoTimer) {
+                clearInterval(autoTimer);
+                autoTimer = null;
+            }
+        }
+
+        track.addEventListener("scroll", function () {
+            const slideWidth = track.clientWidth;
+            if (slideWidth <= 0) return;
+            const idx = Math.round(track.scrollLeft / slideWidth);
+            if (idx !== activeIndex && idx >= 0 && idx < totalSlides) {
+                setActiveDot(idx);
+            }
+        });
+
+        dotsWrap.addEventListener("click", function (e) {
+            const dot = e.target.closest(".banner-dot");
+            if (!dot) return;
+            const idx = parseInt(dot.getAttribute("data-slide"), 10);
+            if (!isNaN(idx)) {
+                goToSlide(idx);
+                startAutoSlide();
+            }
+        });
+
+        track.addEventListener("touchstart", stopAutoSlide, { passive: true });
+        track.addEventListener("touchend", startAutoSlide, { passive: true });
+        track.addEventListener("mouseenter", stopAutoSlide);
+        track.addEventListener("mouseleave", startAutoSlide);
+
+        startAutoSlide();
+    }
+
     document.addEventListener("DOMContentLoaded", function () {
         refreshDataUI();
+        initTopBannerCarousel();
 
         const btnToggleBalance = document.getElementById("btnToggleBalance");
         if (btnToggleBalance) {
