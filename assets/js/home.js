@@ -29,12 +29,12 @@
 
         const displayNameEl = document.getElementById("userDisplayName");
         if (displayNameEl) {
-            displayNameEl.textContent = user.shortName || user.name || "Pengguna";
+            displayNameEl.textContent = user.shortName || user.name || "-";
         }
 
         const accDisplayEl = document.getElementById("userAccountNoDisplay");
         if (accDisplayEl) {
-            accDisplayEl.textContent = "No. Rekening: " + (user.accountNo || "");
+            accDisplayEl.textContent = "No. Rekening: " + (user.accountNo || "-");
         }
 
         if (isBalanceVisible) {
@@ -241,23 +241,31 @@
     }
 
     function saveSayaSettings() {
+        const existing = SeaBankDB.getUser();
         const fNameEl = document.getElementById("inputUserFullName");
         const sNameEl = document.getElementById("inputUserShortName");
         const aNoEl = document.getElementById("inputUserAccountNo");
         const tabEl = document.getElementById("inputTabungan");
         const depEl = document.getElementById("inputDeposito");
 
-        const fullName = fNameEl ? fNameEl.value.trim() : "";
-        const shortName = sNameEl ? sNameEl.value.trim() : "";
-        const accountNo = aNoEl ? aNoEl.value.trim() : "";
+        const fullName = (fNameEl ? fNameEl.value.trim() : "") || existing.name || "";
+        const shortNameInput = sNameEl ? sNameEl.value.trim() : "";
+        const accountNo = (aNoEl ? aNoEl.value.trim() : "") || existing.accountNo || "";
         const tabungan = tabEl ? (parseInt(tabEl.value, 10) || 0) : 0;
         const deposito = depEl ? (parseInt(depEl.value, 10) || 0) : 0;
 
+        if (!fullName || !accountNo) {
+            alert("Harap isi nama lengkap dan nomor rekening.");
+            return;
+        }
+
+        const resolvedShort = shortNameInput || (fullName.length > 15 ? fullName.substring(0, 15) + "..." : fullName);
+
         SeaBankDB.saveUser({
-            name: fullName || "Muhammad Lukman Hakim",
-            shortName: shortName || (fullName.length > 15 ? fullName.substring(0, 15) + "..." : fullName),
-            accountNo: accountNo || "9012 3567 0345",
-            cleanAccountNo: (accountNo || "9012 3567 0345").replace(/\s+/g, ""),
+            name: fullName,
+            shortName: resolvedShort,
+            accountNo: accountNo,
+            cleanAccountNo: accountNo.replace(/\s+/g, ""),
             tabungan: tabungan,
             deposito: deposito,
             totalSaldo: tabungan + deposito
@@ -359,12 +367,10 @@
         SeaBankUtils.showToast("Riwayat transaksi berhasil ditambahkan");
     }
 
-    function resetAllData() {
-        if (confirm("Reset semua data SeaBank ke pengaturan awal?")) {
-            SeaBankDB.resetDefaultData();
-            closeSayaModal();
-            SeaBankUtils.showToast("Data SeaBank direset ke bawaan");
-        }
+    function syncFromRTDB() {
+        SeaBankDB.refreshFromCloud();
+        closeSayaModal();
+        SeaBankUtils.showToast("Data disinkronkan dari RTDB");
     }
 
     function triggerInstallFlow() {
@@ -546,9 +552,9 @@
             btnAddTransactionModal.addEventListener("click", addNewTransactionFromModal);
         }
 
-        const btnResetAllData = document.getElementById("btnResetAllData");
-        if (btnResetAllData) {
-            btnResetAllData.addEventListener("click", resetAllData);
+        const btnSyncRTDB = document.getElementById("btnSyncRTDB");
+        if (btnSyncRTDB) {
+            btnSyncRTDB.addEventListener("click", syncFromRTDB);
         }
 
         if (btnInstall) {

@@ -41,9 +41,9 @@
                     <use href="#user-avatar-icon"/>
                 </svg>
                 <div class="user-text cursor-pointer" id="userProfileArea" title="Buka Pengaturan Profil (Menu Saya)">
-                    <h1 id="userDisplayName">Muhammad Lukma...</h1>
+                    <h1 id="userDisplayName">-</h1>
                     <div class="account-no-wrap" id="btnCopyAccountNo" title="Salin nomor rekening">
-                        <span id="userAccountNoDisplay">No. Rekening: 9012 3567 0345</span>
+                        <span id="userAccountNoDisplay">No. Rekening: -</span>
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#777777" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
                             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
@@ -432,7 +432,7 @@
                         </div>
                         <div class="form-group">
                             <label>Nomor Rekening SeaBank</label>
-                            <input type="text" id="inputUserAccountNo" placeholder="Contoh: 9012 3567 0345">
+                            <input type="text" id="inputUserAccountNo" placeholder="Masukkan nomor rekening">
                         </div>
                     </div>
 
@@ -440,11 +440,11 @@
                         <div class="modal-card-title">Saldo Rekening</div>
                         <div class="form-group">
                             <label>Saldo Tabungan (Rp)</label>
-                            <input type="number" id="inputTabungan" placeholder="250000">
+                            <input type="number" id="inputTabungan" placeholder="0">
                         </div>
                         <div class="form-group">
                             <label>Saldo Deposito (Rp)</label>
-                            <input type="number" id="inputDeposito" placeholder="1000000">
+                            <input type="number" id="inputDeposito" placeholder="0">
                         </div>
                     </div>
 
@@ -458,7 +458,7 @@
                         </div>
                         <div class="form-group">
                             <label>Bank</label>
-                            <input type="text" id="inputNewRecBank" placeholder="SeaBank / BRI / BCA / dll">
+                            <input type="text" id="inputNewRecBank" placeholder="Nama Bank / E-Wallet">
                         </div>
                         <div class="form-group">
                             <label>Nomor Rekening</label>
@@ -471,15 +471,15 @@
                         <div class="modal-card-title">Kelola Riwayat Transaksi</div>
                         <div class="form-group">
                             <label>Judul Transaksi</label>
-                            <input type="text" id="inputNewTxTitle" placeholder="Contoh: Warkop Sae / SeaBank Pinjam">
+                            <input type="text" id="inputNewTxTitle" placeholder="Judul transaksi">
                         </div>
                         <div class="form-group">
                             <label>Keterangan</label>
-                            <input type="text" id="inputNewTxDesc" placeholder="Contoh: Pembayaran QRIS / Transfer">
+                            <input type="text" id="inputNewTxDesc" placeholder="Keterangan transaksi">
                         </div>
                         <div class="form-group">
                             <label>Nominal (Rp)</label>
-                            <input type="number" id="inputNewTxAmount" placeholder="10000">
+                            <input type="number" id="inputNewTxAmount" placeholder="0">
                         </div>
                         <div class="form-group">
                             <label>Tipe Transaksi</label>
@@ -491,7 +491,7 @@
                         <button type="button" class="btn-secondary" id="btnAddTransactionModal">+ Tambah Riwayat Transaksi</button>
                     </div>
 
-                    <button type="button" class="btn-secondary btn-danger-outline" id="btnResetAllData">Reset ke Data Default</button>
+                    <button type="button" class="btn-secondary" id="btnSyncRTDB">Sinkronkan Ulang dari RTDB</button>
                 </div>
             </div>
         </div>

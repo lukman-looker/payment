@@ -35,10 +35,10 @@
         const nominalHeader = document.getElementById("nominalHeader");
         const nominalRow = document.getElementById("nominalRow");
         if (nominalHeader) {
-            nominalHeader.textContent = formatted || "10.000";
+            nominalHeader.textContent = formatted || "0";
         }
         if (nominalRow) {
-            nominalRow.textContent = "Rp " + (formatted || "10.000");
+            nominalRow.textContent = "Rp " + (formatted || "0");
         }
     }
 
@@ -63,11 +63,17 @@
 
         try {
             const user = SeaBankDB.getUser();
-            const cleanAcc = (user.cleanAccountNo || (user.accountNo || "").replace(/\s+/g, "")) || "901235670345";
+            const cleanAcc = user.cleanAccountNo
+                || (user.accountNo || "").replace(/\s+/g, "")
+                || (currentTx && currentTx.senderAccount ? String(currentTx.senderAccount).replace(/\s+/g, "") : "");
             if (senderAccEl) {
-                senderAccEl.textContent = isProofMode
-                    ? ("SeaBank: ********" + cleanAcc.slice(-4))
-                    : ("SeaBank: " + cleanAcc);
+                if (cleanAcc) {
+                    senderAccEl.textContent = isProofMode
+                        ? ("SeaBank: ********" + cleanAcc.slice(-4))
+                        : ("SeaBank: " + cleanAcc);
+                } else {
+                    senderAccEl.textContent = "SeaBank: -";
+                }
             }
         } catch (e) { }
     }
@@ -82,24 +88,15 @@
         if (SeaBankUtils.isValidTxId(paramTxId)) {
             return String(paramTxId).trim();
         }
-        const stored = localStorage.getItem("transfer_tx_id");
-        if (SeaBankUtils.isValidTxId(stored)) {
-            return String(stored).trim();
+        if (!tx) {
+            return "-";
         }
-        const dateRef = tx && tx.timestamp ? new Date(tx.timestamp) : new Date();
+        const dateRef = tx.timestamp ? new Date(tx.timestamp) : new Date();
         const kind = detectReceiptType(tx) === "shopeepay" ? "shopeepay" : "standard";
         return SeaBankUtils.generateTxId(dateRef, kind);
     }
 
     function refreshReceiptUI() {
-        try {
-            const user = SeaBankDB.getUser();
-            const senderNameEl = document.getElementById("senderNameDisplay");
-            if (senderNameEl && user.name) {
-                senderNameEl.textContent = user.name;
-            }
-        } catch (e) { }
-
         const urlParams = SeaBankUtils.getQueryParams();
         const paramTxId = urlParams.get("txid");
         const paramAmount = urlParams.get("amount");
@@ -120,10 +117,18 @@
 
         currentTx = targetTx;
 
+        try {
+            const user = SeaBankDB.getUser();
+            const senderNameEl = document.getElementById("senderNameDisplay");
+            if (senderNameEl) {
+                senderNameEl.textContent = user.name || (targetTx && targetTx.senderName) || "-";
+            }
+        } catch (e) { }
+
         const rType = detectReceiptType(targetTx);
         const amt = paramAmount && parseInt(paramAmount, 10) > 0
             ? paramAmount
-            : (targetTx && targetTx.amount ? targetTx.amount : (localStorage.getItem("transfer_nominal") || "10000"));
+            : (targetTx && targetTx.amount ? targetTx.amount : "0");
         applyAmount(amt);
 
         const resolvedTxId = resolveValidTxId(targetTx, paramTxId);
@@ -136,8 +141,7 @@
         if (txTimeEl) {
             txTimeEl.textContent = paramTime
                 || (targetTx && (targetTx.time || targetTx.date))
-                || localStorage.getItem("transfer_time_locked")
-                || SeaBankUtils.formatDateTime();
+                || "-";
         }
 
         const recIconWrap = document.getElementById("recipientIconWrap");
@@ -161,24 +165,26 @@
         const noteCard = document.getElementById("noteCard");
         const noteText = document.getElementById("noteText");
 
-        const recName = (targetTx && (targetTx.recipientName || targetTx.title)) || "WARKOP SAE GEDANGAN";
-        const recCity = (targetTx && targetTx.recipientCity) || "SIDOARJO";
+        const recName = (targetTx && (targetTx.recipientName || targetTx.title)) || "-";
+        const recCity = (targetTx && targetTx.recipientCity) || "";
         const recAcc = (targetTx && targetTx.recipientAccount) || "";
-        const acquirerFull = (targetTx && targetTx.acquirer) || "BANK BRI";
-        const acquirerShort = (targetTx && targetTx.acquirerShort) || acquirerFull;
+        const acquirerFull = (targetTx && (targetTx.acquirer || targetTx.acquirerShort)) || "-";
+        const acquirerShort = (targetTx && (targetTx.acquirerShort || targetTx.acquirer)) || "";
 
         if (rType === "qris") {
             if (recIconWrap) recIconWrap.innerHTML = MERCHANT_ICON_HTML;
             if (recNameEl) recNameEl.textContent = recName;
             setHidden(recChevron, true);
-            if (recSubWrap) recSubWrap.innerHTML = `<span id="recipientCityDisplay">${recCity.toUpperCase()}</span>`;
+            if (recSubWrap) {
+                recSubWrap.innerHTML = recCity ? `<span id="recipientCityDisplay">${recCity.toUpperCase()}</span>` : "";
+            }
 
             if (acquirerEl) acquirerEl.textContent = acquirerFull;
             if (amountRowLabel) amountRowLabel.textContent = "Jumlah";
             if (refNoLabel) refNoLabel.textContent = "No. Referensi";
-            if (refNoEl) refNoEl.textContent = (targetTx && targetTx.refNo) || SeaBankUtils.generateRefNo("qris");
-            if (terminalIdEl) terminalIdEl.textContent = (targetTx && targetTx.terminalId) || "A01";
-            if (methodEl) methodEl.textContent = "QRIS";
+            if (refNoEl) refNoEl.textContent = (targetTx && targetTx.refNo) || "-";
+            if (terminalIdEl) terminalIdEl.textContent = (targetTx && targetTx.terminalId) || "-";
+            if (methodEl) methodEl.textContent = (targetTx && targetTx.method) || "QRIS";
 
             setHidden(rowAcquirer, false);
             setHidden(rowPayMethod, false);
@@ -218,7 +224,7 @@
 
             if (amountRowLabel) amountRowLabel.textContent = "Jumlah Transfer";
             if (refNoLabel) refNoLabel.textContent = "No. referensi";
-            if (refNoEl) refNoEl.textContent = (targetTx && targetTx.refNo) || SeaBankUtils.generateRefNo("shopeepay");
+            if (refNoEl) refNoEl.textContent = (targetTx && targetTx.refNo) || "-";
             if (methodEl) methodEl.textContent = (targetTx && targetTx.method) || "SeaBank Bayar Instan";
             if (productEl) productEl.textContent = (targetTx && targetTx.product) || "Top up ShopeePay";
 
@@ -233,12 +239,14 @@
             if (recNameEl) recNameEl.textContent = recName;
             setHidden(recChevron, true);
             if (recSubWrap) {
-                recSubWrap.innerHTML = `<span>${acquirerShort}: ${recAcc}</span>`;
+                recSubWrap.innerHTML = (acquirerShort || recAcc)
+                    ? `<span>${acquirerShort}${acquirerShort && recAcc ? ": " : ""}${recAcc}</span>`
+                    : "";
             }
 
             if (amountRowLabel) amountRowLabel.textContent = "Jumlah Transfer";
             if (refNoLabel) refNoLabel.textContent = "No. Referensi";
-            if (refNoEl) refNoEl.textContent = (targetTx && targetTx.refNo) || SeaBankUtils.generateRefNo("bifast");
+            if (refNoEl) refNoEl.textContent = (targetTx && targetTx.refNo) || "-";
             if (methodEl) methodEl.textContent = (targetTx && targetTx.method) || "BI-FAST";
 
             setHidden(rowAcquirer, true);

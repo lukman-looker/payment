@@ -2,12 +2,12 @@
     let rawAmount = "";
     let currentState = {
         mode: "qris",
-        name: "WARKOP SAE GEDANGAN",
-        bank: "BRI",
-        acquirerFull: "BANK BRI",
-        accountNo: "9360-0002-0040-4892-866",
-        city: "SIDOARJO",
-        terminalId: "A01",
+        name: "",
+        bank: "",
+        acquirerFull: "",
+        accountNo: "",
+        city: "",
+        terminalId: "",
         nmid: "",
         iconType: "merchant"
     };
@@ -117,7 +117,16 @@
     }
 
     function submitAmount() {
-        const amountToSubmit = (rawAmount && parseInt(rawAmount, 10) > 0) ? rawAmount : "10000";
+        const parsedAmount = parseInt(rawAmount, 10);
+        if (!rawAmount || isNaN(parsedAmount) || parsedAmount <= 0) {
+            return;
+        }
+        const finalName = (currentState.name || "").trim();
+        if (!finalName) {
+            return;
+        }
+
+        const amountToSubmit = String(parsedAmount);
         const now = new Date();
         const isQris = currentState.mode === "qris";
         const isSeabank = currentState.mode === "seabank";
@@ -143,13 +152,11 @@
             }
         } catch (e) { }
 
-        const parsedAmount = parseInt(amountToSubmit, 10);
-        const finalName = currentState.name || "Merchant QRIS";
-        const finalCity = currentState.city || (isQris ? "INDONESIA" : "");
-        const finalBankShort = currentState.bank || (isSeabank ? "SeaBank" : "BRI");
+        const finalCity = currentState.city || "";
+        const finalBankShort = currentState.bank || (isSeabank ? "SeaBank" : "");
         const finalAcquirerFull = currentState.acquirerFull || finalBankShort;
         const finalAcc = currentState.accountNo || "";
-        const finalTerminal = currentState.terminalId || "A01";
+        const finalTerminal = currentState.terminalId || "";
 
         let txDesc = "Transfer " + finalBankShort;
         let txCategory = "transfer";
@@ -226,12 +233,12 @@
 
         if (currentState.mode === "qris") {
             if (avatarWrap) avatarWrap.innerHTML = MERCHANT_AVATAR_HTML;
-            if (nameEl) nameEl.textContent = currentState.name || "MERCHANT QRIS";
+            if (nameEl) nameEl.textContent = currentState.name || "-";
             if (subWrap) {
-                subWrap.innerHTML = `<span>${(currentState.city || "INDONESIA").toUpperCase()}</span>`;
+                subWrap.innerHTML = currentState.city ? `<span>${currentState.city.toUpperCase()}</span>` : "";
             }
             if (feeLabelEl) feeLabelEl.textContent = "Biaya Transaksi";
-            if (acquirerNameEl) acquirerNameEl.textContent = currentState.bank || "QRIS";
+            if (acquirerNameEl) acquirerNameEl.textContent = currentState.bank || "-";
             if (acquirerNumEl) acquirerNumEl.textContent = currentState.accountNo || currentState.nmid || "";
 
             setHidden(limitEl, true);
@@ -241,9 +248,9 @@
             setHidden(acquirerCard, false);
         } else if (currentState.mode === "seabank") {
             if (avatarWrap) avatarWrap.innerHTML = USER_AVATAR_HTML;
-            if (nameEl) nameEl.textContent = currentState.name || "Penerima SeaBank";
+            if (nameEl) nameEl.textContent = currentState.name || "-";
             if (subWrap) {
-                subWrap.innerHTML = `${SEABANK_MINI_ICON_HTML}<span>SeaBank: ${currentState.accountNo || ""}</span>`;
+                subWrap.innerHTML = `${SEABANK_MINI_ICON_HTML}<span>SeaBank: ${currentState.accountNo || "-"}</span>`;
             }
             if (limitEl) limitEl.textContent = "Limit Transfer: Rp 300.000.000";
             if (feeLabelEl) feeLabelEl.textContent = "Biaya Transfer";
@@ -257,9 +264,11 @@
             if (avatarWrap) {
                 avatarWrap.innerHTML = currentState.iconType === "shopee" ? SHOPEE_AVATAR_HTML : USER_AVATAR_HTML;
             }
-            if (nameEl) nameEl.textContent = currentState.name || "Penerima";
+            if (nameEl) nameEl.textContent = currentState.name || "-";
             if (subWrap) {
-                subWrap.innerHTML = `<span>${currentState.bank || "Bank"}: ${currentState.accountNo || ""}</span>`;
+                const subBank = currentState.bank || "";
+                const subAcc = currentState.accountNo || "";
+                subWrap.innerHTML = `<span>${subBank}${subBank && subAcc ? ": " : ""}${subAcc}</span>`;
             }
             if (limitEl) limitEl.textContent = "Limit Transfer: Rp 10.000.000";
             if (feeLabelEl) feeLabelEl.textContent = "Biaya Transfer";
@@ -284,7 +293,7 @@
         let acquirerFull = urlParams.get("acquirerFull") || "";
         let acc = urlParams.get("acc") || "";
         let city = urlParams.get("city") || "";
-        let terminalId = urlParams.get("terminal") || "A01";
+        let terminalId = urlParams.get("terminal") || "";
         let nmid = urlParams.get("nmid") || "";
         let iconType = urlParams.get("type") || "";
         const explicitMode = (urlParams.get("mode") || "").toLowerCase();
@@ -297,7 +306,7 @@
                 bank = sessionQris.acquirerShort;
                 acquirerFull = sessionQris.acquirerFull;
                 acc = sessionQris.merchantPanFormatted || sessionQris.nmid;
-                terminalId = sessionQris.terminalId || "A01";
+                terminalId = sessionQris.terminalId || "";
                 nmid = sessionQris.nmid || "";
                 iconType = "merchant";
                 if (sessionQris.amount > 0 && !rawAmount) {
@@ -312,11 +321,11 @@
                 const recents = SeaBankDB.getRecentTransfers();
                 if (lastTx && lastTx.recipientName) {
                     name = lastTx.recipientName;
-                    bank = lastTx.acquirerShort || lastTx.acquirer || "BRI";
+                    bank = lastTx.acquirerShort || lastTx.acquirer || "";
                     acquirerFull = lastTx.acquirer || bank;
-                    acc = lastTx.acquirerPan || lastTx.refNo || "";
-                    city = lastTx.recipientCity || "SIDOARJO";
-                    terminalId = lastTx.terminalId || "A01";
+                    acc = lastTx.acquirerPan || lastTx.recipientAccount || "";
+                    city = lastTx.recipientCity || "";
+                    terminalId = lastTx.terminalId || "";
                     iconType = lastTx.method === "QRIS" ? "merchant" : (bank.toLowerCase().includes("sea") ? "seabank" : "user");
                 } else if (recents.length > 0) {
                     name = recents[0].name || "";
@@ -350,12 +359,12 @@
 
         currentState = {
             mode: mode,
-            name: name || "WARKOP SAE GEDANGAN",
-            bank: bank || "BRI",
-            acquirerFull: acquirerFull || bank || "BANK BRI",
-            accountNo: acc || "9360-0002-0040-4892-866",
-            city: city || "SIDOARJO",
-            terminalId: terminalId || "A01",
+            name: name || "",
+            bank: bank || "",
+            acquirerFull: acquirerFull || bank || "",
+            accountNo: acc || "",
+            city: city || "",
+            terminalId: terminalId || "",
             nmid: nmid || "",
             iconType: iconType || (mode === "qris" ? "merchant" : "user")
         };
