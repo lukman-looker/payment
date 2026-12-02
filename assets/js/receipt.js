@@ -1,6 +1,8 @@
 (function () {
     let isProofMode = false;
+    let receiptMode = "details";
     let currentTx = null;
+    const DISPLAYED_TRANSFER_FEE = 2500;
 
     const USER_ICON_HTML = `<svg width="22" height="22" viewBox="0 0 24 24" class="flex-shrink-0"><use href="#user-avatar-icon"/></svg>`;
     const MERCHANT_ICON_HTML = `<div class="avatar-circle-sm"><svg width="13" height="13" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v4h5a1 1 0 0 1 1 1v11h-6v-4h-3v4H4zm3-13v2h2V8H7zm0 4v2h2v-2H7zm0 4v2h2v-2H7zm4-8v2h2V8h-2zm0 4v2h2v-2h-2zm5 0v2h2v-2h-2zm0 4v2h2v-2h-2z"/></svg></div>`;
@@ -33,16 +35,26 @@
         const formatted = SeaBankUtils.formatRupiah(rawVal, false);
         const nominalHeader = document.getElementById("nominalHeader");
         const nominalRow = document.getElementById("nominalRow");
+        const totalAmountRow = document.getElementById("totalAmountRow");
+        const amountText = "Rp " + (formatted || "0");
         if (nominalHeader) {
             nominalHeader.textContent = formatted || "0";
         }
         if (nominalRow) {
-            nominalRow.textContent = "Rp " + (formatted || "0");
+            nominalRow.textContent = amountText;
+        }
+        if (totalAmountRow) {
+            totalAmountRow.textContent = amountText;
         }
     }
 
     function updateViewMode() {
+        const isResultMode = receiptMode === "result" && !isProofMode;
+        const receiptScreen = document.querySelector(".receipt-screen");
         const appBar = document.getElementById("receiptAppBar");
+        const resultHeader = document.getElementById("resultHeader");
+        const resultStatus = document.getElementById("resultStatus");
+        const resultActions = document.getElementById("resultActions");
         const proofHeader = document.getElementById("proofHeader");
         const footerNote = document.getElementById("footerProofNote");
         const helpLink = document.querySelector(".help-link");
@@ -50,13 +62,21 @@
         const btnCopyRef = document.getElementById("btnCopyRefNo");
         const senderAccEl = document.getElementById("senderAccountDisplay");
         const chevron = document.getElementById("recipientChevron");
+        const rowFee = document.getElementById("rowFee");
+        const rowTotal = document.getElementById("rowTotal");
 
-        setHidden(appBar, isProofMode);
+        if (receiptScreen) receiptScreen.classList.toggle("is-result-mode", isResultMode);
+        setHidden(appBar, isProofMode || isResultMode);
+        setHidden(resultHeader, !isResultMode);
+        setHidden(resultStatus, !isResultMode);
+        setHidden(resultActions, !isResultMode);
         setHidden(proofHeader, !isProofMode);
         setHidden(footerNote, !isProofMode);
-        setHidden(helpLink, isProofMode);
-        setHidden(btnCopyTx, isProofMode);
-        setHidden(btnCopyRef, isProofMode);
+        setHidden(helpLink, isProofMode || isResultMode);
+        setHidden(btnCopyTx, isProofMode || isResultMode);
+        setHidden(btnCopyRef, isProofMode || isResultMode);
+        setHidden(rowFee, receiptMode !== "result");
+        setHidden(rowTotal, receiptMode !== "result");
 
         if (isProofMode && chevron) {
             setHidden(chevron, true);
@@ -131,6 +151,10 @@
             ? paramAmount
             : (targetTx && targetTx.amount ? targetTx.amount : "0");
         applyAmount(amt);
+        const feeOriginal = document.getElementById("feeOriginal");
+        if (feeOriginal) {
+            feeOriginal.textContent = "Rp " + SeaBankUtils.formatRupiah(DISPLAYED_TRANSFER_FEE, false);
+        }
 
         const resolvedTxId = resolveValidTxId(targetTx, paramTxId);
         const txIdEl = document.getElementById("txIdRow");
@@ -272,9 +296,9 @@
 
     document.addEventListener("DOMContentLoaded", function () {
         const urlParams = SeaBankUtils.getQueryParams();
-        if ((urlParams.get("view") || "").toLowerCase() === "proof") {
-            isProofMode = true;
-        }
+        const requestedView = (urlParams.get("view") || "").toLowerCase();
+        receiptMode = requestedView === "result" ? "result" : "details";
+        isProofMode = requestedView === "proof";
 
         refreshReceiptUI();
 
@@ -285,11 +309,20 @@
             });
         }
 
-        const btnShare = document.getElementById("btnShareReceipt");
-        if (btnShare) {
-            btnShare.addEventListener("click", function () {
-                isProofMode = true;
-                updateViewMode();
+        const showProof = function () {
+            isProofMode = true;
+            updateViewMode();
+        };
+        [document.getElementById("btnShareReceipt"), document.getElementById("btnResultShare")]
+            .filter(Boolean)
+            .forEach(function (button) {
+                button.addEventListener("click", showProof);
+            });
+
+        const btnResultDone = document.getElementById("btnResultDone");
+        if (btnResultDone) {
+            btnResultDone.addEventListener("click", function () {
+                window.location.href = "index.html";
             });
         }
 
@@ -305,6 +338,7 @@
         const amountHeader = document.getElementById("amountHeader");
         if (amountHeader) {
             amountHeader.addEventListener("click", function () {
+                if (receiptMode === "result" && !isProofMode) return;
                 window.location.href = "transfer.html";
             });
         }

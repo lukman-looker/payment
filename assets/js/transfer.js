@@ -219,7 +219,7 @@
             return;
         }
 
-        window.location.href = "receipt.html?txid=" + encodeURIComponent(lockedTxId);
+        window.location.href = "receipt.html?txid=" + encodeURIComponent(lockedTxId) + "&view=result";
     }
 
     function applyModeUI() {

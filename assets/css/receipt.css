@@ -69,6 +69,15 @@
     color: #1f1f1f;
 }
 
+.result-header {
+    flex-shrink: 0;
+    background-color: #ffffff;
+    padding: calc(28px + env(safe-area-inset-top, 0px)) 24px 22px;
+    color: #111111;
+    font-size: 25px;
+    font-weight: 600;
+}
+
 .receipt-scroll {
     flex: 1;
     min-height: 0;
@@ -92,6 +101,87 @@
     display: flex;
     flex-direction: column;
     align-items: center;
+}
+
+.result-status {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin: 4px 0 34px;
+    color: #666666;
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.receipt-screen.is-result-mode .result-status {
+    margin-bottom: 12px;
+}
+
+.receipt-screen.is-result-mode .amount-header {
+    margin-top: 0;
+}
+
+.result-check-icon {
+    width: 52px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background-color: #24ad50;
+    color: #ffffff;
+}
+
+.result-check-icon svg {
+    width: 31px;
+    height: 31px;
+}
+
+.fee-value {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.fee-original {
+    color: #9e9e9e;
+    text-decoration: line-through;
+}
+
+.fee-free {
+    color: #28ad50;
+}
+
+.result-actions {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px 20px calc(18px + env(safe-area-inset-bottom, 0px));
+    background-color: #ffffff;
+    box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.08);
+}
+
+.result-action-button {
+    min-height: 54px;
+    border-radius: 12px;
+    font: inherit;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.result-share-button {
+    border: 1.5px solid #f15a00;
+    background-color: #ffffff;
+    color: #f15a00;
+}
+
+.result-done-button {
+    border: 1.5px solid #f15a00;
+    background-color: #f15a00;
+    color: #ffffff;
 }
 
 .proof-header {

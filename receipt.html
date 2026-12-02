@@ -59,6 +59,8 @@
             </button>
         </header>
 
+        <header class="result-header is-hidden" id="resultHeader">Hasil Transfer</header>
+
         <main class="receipt-scroll">
             <div class="receipt-main">
                 <div class="proof-header is-hidden" id="proofHeader">
@@ -66,6 +68,15 @@
                         <img src="assets/images/seabank-logo.svg" alt="SeaBank" class="seabank-logo-img">
                     </div>
                     <div class="subtitle">Bukti Transaksi</div>
+                </div>
+
+                <div class="result-status is-hidden" id="resultStatus" role="status">
+                    <span class="result-check-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="m6 12.5 4 4L18.5 8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </span>
+                    <span>Pembayaran Diterima</span>
                 </div>
 
                 <div class="amount-header" id="amountHeader" title="Ubah nominal di halaman transfer">
@@ -128,6 +139,19 @@
                         <div class="row-value" id="nominalRow">Rp 0</div>
                     </div>
 
+                    <div class="receipt-row center-y is-hidden" id="rowFee">
+                        <div class="row-label">Biaya Transfer</div>
+                        <div class="row-value fee-value">
+                            <span class="fee-original" id="feeOriginal">Rp 2.500</span>
+                            <span class="fee-free">GRATIS</span>
+                        </div>
+                    </div>
+
+                    <div class="receipt-row center-y is-hidden" id="rowTotal">
+                        <div class="row-label">Jumlah Total</div>
+                        <div class="row-value" id="totalAmountRow">Rp 0</div>
+                    </div>
+
                     <div class="receipt-row center-y" id="rowTxId">
                         <div class="row-label">No. Transaksi</div>
                         <div class="row-value-copy-wrap">
@@ -184,6 +208,11 @@
                 <div class="footer-note is-hidden" id="footerProofNote">Resi ini merupakan bukti transaksi yang sah.</div>
             </div>
         </main>
+
+        <div class="result-actions is-hidden" id="resultActions">
+            <button type="button" class="result-action-button result-share-button" id="btnResultShare">Bagikan</button>
+            <button type="button" class="result-action-button result-done-button" id="btnResultDone">Selesai</button>
+        </div>
 
         <div class="toast receipt-toast" id="toastMsg">Berhasil disalin</div>
     </div>
