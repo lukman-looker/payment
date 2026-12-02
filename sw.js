@@ -1,6 +1,12 @@
-const CACHE_NAME = 'seabank-pwa-v23';
+const CACHE_NAME = 'seabank-pwa-v24';
 const PRECACHE_URLS = [
   './',
+  './index.html',
+  './pay-transfer.html',
+  './qris.html',
+  './transfer.html',
+  './receipt.html',
+  './history.html',
   './manifest.json',
   './site.webmanifest',
   './assets/css/common.css',

@@ -214,7 +214,10 @@
                     iconType: isSeabank ? "seabank" : (isShopeePay ? "shopee" : (currentState.iconType || "user"))
                 });
             }
-        } catch (e) { }
+        } catch (e) {
+            SeaBankUtils.showToast("Transaksi tidak dapat disimpan di perangkat ini");
+            return;
+        }
 
         window.location.href = "receipt.html?txid=" + encodeURIComponent(lockedTxId);
     }

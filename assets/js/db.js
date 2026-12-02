@@ -20,7 +20,11 @@ const EMPTY_SEABANK_DATA = {
   },
   recentTransfers: [],
   transactions: [],
-  lastTransaction: null
+  lastTransaction: null,
+  _syncPending: false,
+  _localVersion: 0,
+  _deletedTxIds: [],
+  _deletedRecentTransferIds: []
 };
 
 const SeaBankDB = (function () {
@@ -30,6 +34,10 @@ const SeaBankDB = (function () {
   let statusListeners = [];
   let rtdbStatus = "connecting";
   let rtdbRef = null;
+  let cloudInitialized = false;
+  let firebaseLoadPromise = null;
+  let syncInProgress = false;
+  let syncRequested = false;
 
   function clone(obj) {
     if (obj === null || typeof obj === "undefined") return obj;
@@ -76,7 +84,13 @@ const SeaBankDB = (function () {
           transactions: Array.isArray(parsed.transactions)
             ? parsed.transactions.map(normalizeTransaction).filter(Boolean)
             : [],
-          lastTransaction: parsed.lastTransaction ? normalizeTransaction(parsed.lastTransaction) : null
+          lastTransaction: parsed.lastTransaction ? normalizeTransaction(parsed.lastTransaction) : null,
+          _syncPending: !!parsed._syncPending,
+          _localVersion: Number(parsed._localVersion) || 0,
+          _deletedTxIds: Array.isArray(parsed._deletedTxIds) ? parsed._deletedTxIds : [],
+          _deletedRecentTransferIds: Array.isArray(parsed._deletedRecentTransferIds)
+            ? parsed._deletedRecentTransferIds
+            : []
         };
         return cache;
       }
@@ -87,10 +101,13 @@ const SeaBankDB = (function () {
   }
 
   function saveLocalData(data) {
-    cache = data;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-    } catch (e) { }
+    } catch (e) {
+      setStatus("storage_error");
+      throw e;
+    }
+    cache = data;
     notifyChange();
   }
 
@@ -109,19 +126,61 @@ const SeaBankDB = (function () {
 
   function syncToRTDB(data) {
     if (!rtdbRef) return;
-    rtdbRef.set(data).then(function () {
-      setStatus("connected");
+    if (!cloudInitialized) {
+      syncRequested = true;
+      return;
+    }
+    if (syncInProgress) {
+      syncRequested = true;
+      return;
+    }
+
+    syncInProgress = true;
+    setStatus("syncing");
+    const syncedVersion = data._localVersion || 0;
+    const payload = clone(data);
+    delete payload._syncPending;
+    delete payload._localVersion;
+    delete payload._deletedTxIds;
+    delete payload._deletedRecentTransferIds;
+    payload.transactions = (payload.transactions || []).map(function (tx) {
+      return Object.assign({}, tx, tx.syncStatus === "pending" ? { syncStatus: "synced" } : {});
+    });
+
+    rtdbRef.set(payload).then(function () {
+      const local = getLocalData();
+      const syncedIds = new Set(payload.transactions.map(function (tx) { return tx.txId || tx.id; }));
+      if ((local._localVersion || 0) === syncedVersion) {
+        local.transactions = (local.transactions || []).map(function (tx) {
+          return syncedIds.has(tx.txId || tx.id) && tx.syncStatus === "pending"
+            ? Object.assign({}, tx, { syncStatus: "synced" })
+            : tx;
+        });
+        local._syncPending = false;
+        local._deletedTxIds = [];
+        local._deletedRecentTransferIds = [];
+      }
+      saveLocalData(local);
+      setStatus(local._syncPending ? "syncing" : "connected");
     }).catch(function (err) {
       if (err && (err.code === "PERMISSION_DENIED" || (err.message && err.message.includes("permission_denied")))) {
         setStatus("permission_denied");
       } else {
-        setStatus("error");
+        setStatus(navigator.onLine === false ? "offline" : "error");
+      }
+    }).then(function () {
+      syncInProgress = false;
+      const shouldRetry = syncRequested;
+      syncRequested = false;
+      if (shouldRetry && getLocalData()._syncPending && navigator.onLine !== false) {
+        syncToRTDB(getLocalData());
       }
     });
   }
 
   function mergeCloudData(cloudData) {
     if (!cloudData || typeof cloudData !== "object") return;
+    const local = getLocalData();
     const rawTxList = Array.isArray(cloudData.transactions)
       ? cloudData.transactions
       : (cloudData.transactions ? Object.values(cloudData.transactions) : []);
@@ -129,40 +188,150 @@ const SeaBankDB = (function () {
       ? cloudData.recentTransfers
       : (cloudData.recentTransfers ? Object.values(cloudData.recentTransfers) : []);
 
+    const deletedTxIds = local._deletedTxIds || [];
+    const remoteTransactions = rawTxList.map(normalizeTransaction).filter(function (tx) {
+      return tx && deletedTxIds.indexOf(tx.txId || tx.id) === -1;
+    });
+    const transactionsById = new Map();
+    remoteTransactions.forEach(function (tx) {
+      transactionsById.set(tx.txId || tx.id, tx);
+    });
+    if (local._syncPending) {
+      (local.transactions || []).forEach(function (tx) {
+        const key = tx.txId || tx.id;
+        const cloudTx = transactionsById.get(key);
+        transactionsById.set(key, cloudTx
+          ? Object.assign({}, tx, cloudTx, { syncStatus: "synced" })
+          : tx);
+      });
+    }
+
+    const deletedRecentIds = local._deletedRecentTransferIds || [];
+    const recentTransfers = rawRecents.filter(function (item) {
+      return deletedRecentIds.indexOf(item.id) === -1;
+    });
+    if (local._syncPending) {
+      (local.recentTransfers || []).forEach(function (item) {
+        const accountNo = (item.accountNo || "").replace(/\s+/g, "");
+        const index = recentTransfers.findIndex(function (remoteItem) {
+          return (remoteItem.accountNo || "").replace(/\s+/g, "") === accountNo;
+        });
+        if (index >= 0) recentTransfers.splice(index, 1);
+        recentTransfers.unshift(item);
+      });
+    }
+
     const merged = {
-      user: Object.assign({}, EMPTY_SEABANK_DATA.user, cloudData.user || {}),
-      recentTransfers: rawRecents,
-      transactions: rawTxList.map(normalizeTransaction).filter(Boolean),
-      lastTransaction: cloudData.lastTransaction ? normalizeTransaction(cloudData.lastTransaction) : null
+      user: Object.assign(
+        {},
+        EMPTY_SEABANK_DATA.user,
+        cloudData.user || {},
+        local._syncPending && (local.user.name || local.user.accountNo) ? local.user : {}
+      ),
+      recentTransfers: recentTransfers,
+      transactions: Array.from(transactionsById.values()),
+      lastTransaction: local._syncPending && local.lastTransaction
+        ? local.lastTransaction
+        : (cloudData.lastTransaction ? normalizeTransaction(cloudData.lastTransaction) : null),
+      _syncPending: !!local._syncPending,
+      _localVersion: local._localVersion || 0,
+      _deletedTxIds: deletedTxIds.slice(),
+      _deletedRecentTransferIds: deletedRecentIds.slice()
     };
     saveLocalData(merged);
     setStatus("connected");
+    if (merged._syncPending) syncToRTDB(merged);
   }
 
   function refreshFromCloud() {
     if (!rtdbRef) return;
-    try {
-      localStorage.removeItem(STORAGE_KEY);
-    } catch (e) { }
     rtdbRef.once("value").then(function (snap) {
       const val = snap.val();
       if (val) {
         mergeCloudData(val);
       } else {
-        saveLocalData(clone(EMPTY_SEABANK_DATA));
+        const local = getLocalData();
+        if (local._syncPending) syncToRTDB(local);
+        else if (hasLocalData(local)) queueLocalDataForSync(local);
       }
     }).catch(function () {
       setStatus("error");
     });
   }
 
+  function hasLocalData(data) {
+    return !!(
+      data.user.name
+      || data.user.accountNo
+      || (data.transactions && data.transactions.length)
+      || (data.recentTransfers && data.recentTransfers.length)
+      || data.lastTransaction
+    );
+  }
+
+  function queueLocalDataForSync(data) {
+    data._syncPending = true;
+    data._localVersion = (data._localVersion || 0) + 1;
+    saveLocalData(data);
+    syncToRTDB(data);
+  }
+
+  function loadFirebaseSdk() {
+    if (typeof firebase !== "undefined" && typeof firebase.database === "function") {
+      return Promise.resolve();
+    }
+    if (navigator.onLine === false) {
+      setStatus("offline");
+      return Promise.resolve();
+    }
+    if (firebaseLoadPromise) return firebaseLoadPromise;
+
+    function loadScript(src) {
+      return new Promise(function (resolve, reject) {
+        const script = document.createElement("script");
+        script.src = src;
+        script.async = true;
+        script.onload = resolve;
+        script.onerror = function () {
+          script.remove();
+          reject(new Error("Gagal memuat layanan sinkronisasi"));
+        };
+        document.head.appendChild(script);
+      });
+    }
+
+    firebaseLoadPromise = Promise.resolve()
+      .then(function () {
+        if (typeof firebase === "undefined") {
+          return loadScript("https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js");
+        }
+      })
+      .then(function () {
+        if (typeof firebase === "undefined" || typeof firebase.database !== "function") {
+          return loadScript("https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js");
+        }
+      })
+      .then(function () {
+        firebaseLoadPromise = null;
+        init();
+      })
+      .catch(function () {
+        firebaseLoadPromise = null;
+        setStatus("error");
+      });
+    return firebaseLoadPromise;
+  }
+
   function init() {
     getLocalData();
 
-    if (typeof firebase === "undefined") {
-      setStatus("offline");
+    if (typeof firebase === "undefined" || typeof firebase.database !== "function") {
+      setStatus(navigator.onLine === false ? "offline" : "connecting");
+      loadFirebaseSdk();
       return;
     }
+
+    if (rtdbRef) return;
 
     try {
       const app = (firebase.apps && firebase.apps.length > 0)
@@ -173,15 +342,28 @@ const SeaBankDB = (function () {
 
       db.ref(".info/connected").on("value", function (snap) {
         const isOnline = !!snap.val();
-        if (!isOnline && rtdbStatus === "connected") {
+        if (!isOnline) {
           setStatus("offline");
+        } else if (!cloudInitialized) {
+          setStatus("connecting");
+        } else if (getLocalData()._syncPending) {
+          syncToRTDB(getLocalData());
+        } else {
+          setStatus("connected");
         }
       });
 
       rtdbRef.on("value", function (snap) {
+        cloudInitialized = true;
         const val = snap.val();
         if (val) {
           mergeCloudData(val);
+        } else if (getLocalData()._syncPending) {
+          syncToRTDB(getLocalData());
+        } else if (hasLocalData(getLocalData())) {
+          queueLocalDataForSync(getLocalData());
+        } else {
+          setStatus("connected");
         }
       }, function (err) {
         if (err && (err.code === "PERMISSION_DENIED" || (err.message && err.message.includes("permission_denied")))) {
@@ -200,8 +382,7 @@ const SeaBankDB = (function () {
   }
 
   function saveData(data) {
-    saveLocalData(data);
-    syncToRTDB(data);
+    queueLocalDataForSync(data);
   }
 
   function getUser() {
@@ -257,6 +438,10 @@ const SeaBankDB = (function () {
 
   function deleteRecentTransfer(id) {
     const data = getLocalData();
+    data._deletedRecentTransferIds = data._deletedRecentTransferIds || [];
+    if (data._deletedRecentTransferIds.indexOf(id) === -1) {
+      data._deletedRecentTransferIds.push(id);
+    }
     data.recentTransfers = (data.recentTransfers || []).filter(function (r) {
       return r.id !== id;
     });
@@ -283,6 +468,13 @@ const SeaBankDB = (function () {
 
   function saveTransactions(list) {
     const data = getLocalData();
+    const nextIds = new Set((list || []).map(function (tx) { return tx.txId || tx.id; }));
+    const deletedIds = data._deletedTxIds || [];
+    (data.transactions || []).forEach(function (tx) {
+      const id = tx.txId || tx.id;
+      if (!nextIds.has(id) && deletedIds.indexOf(id) === -1) deletedIds.push(id);
+    });
+    data._deletedTxIds = deletedIds;
     data.transactions = list;
     saveData(data);
   }
@@ -303,7 +495,8 @@ const SeaBankDB = (function () {
       timestamp: ts,
       amount: typeof tx.amount === "number" ? tx.amount : parseInt(tx.amount || "0", 10),
       type: tx.type || "out",
-      category: cat
+      category: cat,
+      syncStatus: "pending"
     }, tx, {
       id: resolvedTxId,
       txId: resolvedTxId
@@ -350,6 +543,10 @@ const SeaBankDB = (function () {
 
   function deleteTransaction(id) {
     const data = getLocalData();
+    data._deletedTxIds = data._deletedTxIds || [];
+    if (data._deletedTxIds.indexOf(id) === -1) {
+      data._deletedTxIds.push(id);
+    }
     data.transactions = (data.transactions || []).filter(function (t) {
       return t.id !== id && t.txId !== id;
     });
@@ -389,6 +586,19 @@ const SeaBankDB = (function () {
   try {
     init();
   } catch (e) { }
+
+  if (typeof window !== "undefined") {
+    window.addEventListener("online", function () {
+      if (rtdbRef) {
+        if (getLocalData()._syncPending) syncToRTDB(getLocalData());
+      } else {
+        loadFirebaseSdk();
+      }
+    });
+    window.addEventListener("offline", function () {
+      setStatus("offline");
+    });
+  }
 
   return {
     getData: getData,

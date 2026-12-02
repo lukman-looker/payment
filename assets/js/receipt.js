@@ -45,6 +45,7 @@
         const appBar = document.getElementById("receiptAppBar");
         const proofHeader = document.getElementById("proofHeader");
         const footerNote = document.getElementById("footerProofNote");
+        const helpLink = document.querySelector(".help-link");
         const btnCopyTx = document.getElementById("btnCopyTxId");
         const btnCopyRef = document.getElementById("btnCopyRefNo");
         const senderAccEl = document.getElementById("senderAccountDisplay");
@@ -53,6 +54,7 @@
         setHidden(appBar, isProofMode);
         setHidden(proofHeader, !isProofMode);
         setHidden(footerNote, !isProofMode);
+        setHidden(helpLink, isProofMode);
         setHidden(btnCopyTx, isProofMode);
         setHidden(btnCopyRef, isProofMode);
 
