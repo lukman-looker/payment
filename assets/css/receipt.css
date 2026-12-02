@@ -72,10 +72,10 @@
 .result-header {
     flex-shrink: 0;
     background-color: #ffffff;
-    padding: calc(28px + env(safe-area-inset-top, 0px)) 24px 22px;
+    padding: calc(14px + env(safe-area-inset-top, 0px)) 24px 14px;
     color: #111111;
-    font-size: 25px;
-    font-weight: 600;
+    font-size: 19px;
+    font-weight: 500;
 }
 
 .receipt-scroll {
